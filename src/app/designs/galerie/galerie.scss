@@ -1,3 +1,8 @@
+/*
+ * Le souk. Measurements follow two units, designed on a 1440 × 900 frame:
+ * u (the passage's words and controls) scales with the smaller of width and height, w (pages, drawer) with the width.
+ * On phones and small tablets both become 1px and the layout changes (see the end of this file).
+ */
 :host {
   --ground: #047a7f;
   --ground-2: #035c60;
@@ -6,24 +11,106 @@
   --line: rgba(255, 255, 255, 0.24);
   --action: #43e0d0;
   --action-fg: #0f2830;
+
+  --wall: #02292b;
+  --page: #022426;
+  --band: #03363a;
+  --drawer: #0f2830;
+  --fg-60: rgba(227, 246, 244, 0.74);
+  --fg-35: rgba(227, 246, 244, 0.35);
+  --fg-15: rgba(227, 246, 244, 0.15);
+  --u: min(100vw / 1440, 100vh / 900);
+  --w: calc(100vw / 1440);
+  --top: clamp(96px, 9.4vw, 136px);
+
   display: block;
-  background: var(--teal-night);
+  height: 100svh;
+  background: var(--wall);
   color: var(--fg);
 }
 
-.track {
-  position: relative;
+/* The header turns solid over a page. */
+app-site-header {
+  transition: background-color 0.3s, box-shadow 0.3s;
 }
 
-/* The corridor, pinned behind the stops while they scroll by. */
-.viewport {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
+:host(.is-covered) app-site-header {
+  background: var(--page);
+  box-shadow: inset 0 -1px 0 var(--fg-15);
+}
+
+.hnav {
+  pointer-events: auto;
+  display: flex;
+  gap: calc(22 * var(--u));
+  margin-left: calc(10 * var(--u));
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: max(13px, calc(14 * var(--u)));
+    color: var(--fg-60);
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:hover,
+    &[aria-current='page'] {
+      color: var(--fg);
+    }
+
+    &[aria-current='page'] {
+      text-decoration: underline;
+      text-decoration-color: var(--action);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.45em;
+    }
+  }
+}
+
+.bag {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--wall) 82%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--fg);
+  cursor: pointer;
+
+  app-icon {
+    --icon: 20px;
+  }
+
+  .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--action);
+    color: var(--action-fg);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 20px;
+    text-align: center;
+  }
+}
+
+/* ------------------------------------------------------------ the room */
+
+.room {
+  position: fixed;
+  inset: 0;
   background:
-    radial-gradient(ellipse 70% 60% at 60% 45%, #0b6a6e 0%, rgba(4, 92, 96, 0) 70%),
-    linear-gradient(#035c60, #02292b);
+    radial-gradient(ellipse 70% 60% at 50% 45%, #064447 0%, rgba(4, 58, 61, 0) 70%),
+    linear-gradient(#033134, #02292b);
 }
 
 .scene-canvas {
@@ -31,36 +118,282 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 1.2s var(--ease-out);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: opacity 0.9s var(--ease-out);
+
+  &.is-dragging {
+    cursor: grabbing;
+  }
+
+  &.is-over {
+    cursor: pointer;
+  }
 }
 
 .is-ready .scene-canvas {
   opacity: 1;
 }
 
-/* Keeps the header readable over the corridor at the entrance. */
-.veil {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgba(2, 41, 43, 0.55), rgba(2, 41, 43, 0) 120px);
+.is-flat .room {
+  display: none;
 }
 
-/* ------------------------------------------------------------ entrance */
+/* ------------------------------------------------------------ the passage's words and controls */
+
+.gui {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+
+  button,
+  a {
+    pointer-events: auto;
+  }
+}
+
+.souk:not(.is-landed) .gui,
+.is-covered .gui,
+.is-flat .gui,
+.souk:not(.is-ready) .gui {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Each line rises into view from behind its mask. */
+.m {
+  display: block;
+  overflow: hidden;
+}
+
+.m > .r {
+  display: block;
+}
+
+.souk:not(.is-landed) .gui .m > .r {
+  transform: translateY(105%);
+}
+
+.arrows {
+  position: absolute;
+  left: calc(27 * var(--u));
+  top: calc(262 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+
+  button {
+    width: max(44px, calc(50 * var(--u)));
+    height: max(44px, calc(50 * var(--u)));
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--fg);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--wall) 30%, transparent);
+    color: var(--fg);
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+
+    &:hover {
+      background: var(--fg);
+      color: var(--wall);
+    }
+  }
+
+  app-icon {
+    --icon: max(18px, calc(20 * var(--u)));
+  }
+}
+
+.hint {
+  position: absolute;
+  right: calc(27 * var(--u));
+  bottom: calc(229 * var(--u));
+  text-align: right;
+  font-weight: 500;
+  font-size: max(12px, calc(12 * var(--u)));
+  line-height: 1.65;
+  color: var(--fg-2);
+}
+
+.switch {
+  position: absolute;
+  right: calc(29 * var(--u));
+  bottom: calc(174 * var(--u));
+  display: flex;
+  gap: calc(2 * var(--u));
+  padding: 3px;
+  border: 1px solid var(--fg-35);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wall) 40%, transparent);
+
+  button {
+    min-height: max(32px, calc(30 * var(--u)));
+    padding: 0 calc(16 * var(--u));
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font-weight: 700;
+    font-size: max(12px, calc(12 * var(--u)));
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+
+    &[aria-pressed='true'] {
+      background: var(--action);
+      color: var(--action-fg);
+    }
+  }
+}
+
+.cap {
+  position: absolute;
+  left: calc(25 * var(--u));
+  bottom: calc(30 * var(--u));
+}
+
+.kick {
+  width: max-content;
+  max-width: calc(100vw - 50 * var(--u));
+  margin: 0 0 calc(12 * var(--u)) calc(6 * var(--u));
+  font-weight: 600;
+  font-size: max(13px, calc(15 * var(--u)));
+  color: var(--fg-2);
+
+  strong {
+    font-weight: 800;
+    color: var(--fg);
+    padding-left: 0.5em;
+    border-left: 4px solid var(--p, var(--action));
+    margin-left: 0.2em;
+  }
+}
+
+.hrow {
+  position: relative;
+}
+
+.hm {
+  width: max-content;
+}
+
+.headline {
+  font-weight: 900;
+  font-size: calc(170 * var(--u));
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  padding: 0 0.04em 0.03em 0;
+}
+
+.em {
+  position: absolute;
+  left: 0;
+  bottom: calc(14 * var(--u));
+  width: max-content;
+}
+
+.enter {
+  display: inline-flex;
+  align-items: flex-end;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: max(13px, calc(15 * var(--u)));
+  text-decoration: none;
+
+  span {
+    padding-bottom: 3px;
+    border-bottom: 2px solid var(--action);
+  }
+}
+
+.pill {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--action-fg);
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+
+  &.is-on {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------ entrance and gala opening */
 
 .entrance {
-  position: relative;
-  margin-top: -100svh;
-  height: 100svh;
-  min-height: 560px;
+  position: fixed;
+  inset: 0;
+  z-index: 8;
   display: flex;
   align-items: flex-end;
   padding: 0 var(--gutter) clamp(56px, 11vh, 128px);
   pointer-events: none;
+  transition: visibility 0s;
+}
+
+.is-landed .entrance {
+  visibility: hidden;
+  transition: visibility 0s 0.9s;
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--teal-night) url('/film/souk-film-selys-poster.jpg') center / cover no-repeat;
+  transition: opacity 0.9s var(--ease-out);
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+@media (max-width: 820px) and (orientation: portrait) {
+  .film {
+    background-image: url('/film/souk-film-selys-poster-vertical.jpg');
+  }
+}
+
+.film-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2, 41, 43, 0.55) 0%, rgba(2, 41, 43, 0) 30%, rgba(2, 41, 43, 0) 55%, rgba(2, 41, 43, 0.92) 100%);
+}
+
+.is-burst .film,
+.is-landed .film {
+  opacity: 0;
+}
+
+.is-burst .film {
+  transition: none;
 }
 
 .entrance-copy {
   position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 1360px;
   margin: 0 auto;
@@ -69,6 +402,7 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 28px 48px;
+  transition: opacity 0.6s var(--ease-out);
 
   h1 {
     margin: 16px 0 0;
@@ -80,6 +414,11 @@
   }
 }
 
+.is-boom .entrance-copy,
+.is-landed .entrance-copy {
+  opacity: 0;
+}
+
 .entrance-side {
   display: grid;
   gap: 16px;
@@ -87,9 +426,7 @@
   pointer-events: auto;
 }
 
-/* As on the night promenade: a small spaced kicker, then « Entrez, » light and « et flânez. » in an iridescent italic serif. */
 .kicker {
-  margin: 0;
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.3em;
@@ -120,7 +457,6 @@
 }
 
 .lead {
-  margin: 0;
   font-size: 1rem;
   color: #e3f6f4;
   text-shadow: 0 1px 12px rgba(2, 41, 43, 0.9);
@@ -130,27 +466,8 @@
 .entrance-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 12px;
   animation: rise 1s 0.25s var(--ease-out) both;
-}
-
-.hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-
-  app-icon {
-    --icon: 26px;
-    color: var(--action);
-    animation: nudge 2.2s var(--ease-out) infinite;
-  }
-}
-
-@keyframes nudge {
-  0%, 60%, 100% { transform: translateY(0); }
-  30% { transform: translateY(5px); }
 }
 
 @keyframes rise {
@@ -161,122 +478,6 @@
   }
 }
 
-/* ------------------------------------------------------------ opening flight */
-
-/*
- * The entrance film fills the first screen. At the first scroll it fades onto the souk seen from above (flying);
- * after the landing (landed) the visitor stands at the corridor's mouth, and the film returns at the top of the page.
- */
-.film {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  background: var(--teal-night) url('/film/souk-film-selys-poster.jpg') center / cover no-repeat;
-  transition: opacity 0.9s var(--ease-out);
-
-
-  video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-}
-
-/* Darker at the top for the header, and at the bottom for the title. */
-/* While the film loads, a phone held upright shows its first image in the vertical cut. */
-@media (max-width: 820px) and (orientation: portrait) {
-  .film {
-    background-image: url('/film/souk-film-selys-poster-vertical.jpg');
-  }
-}
-
-.film-veil {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(2, 41, 43, 0.55) 0%, rgba(2, 41, 43, 0) 30%, rgba(2, 41, 43, 0) 55%, rgba(2, 41, 43, 0.92) 100%);
-}
-
-.entrance-copy {
-  z-index: 2;
-  transition: opacity 0.6s var(--ease-out);
-}
-
-/* The film stays while the stars close over it, and vanishes behind the flash. */
-.is-burst .film,
-.is-landed .film {
-  opacity: 0;
-}
-
-.is-burst .film {
-  transition: none;
-}
-
-.is-boom,
-.is-landed {
-  .entrance-copy {
-    opacity: 0;
-  }
-
-  .entrance-copy {
-    pointer-events: none;
-  }
-}
-
-.walk-hint {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: clamp(28px, 7vh, 72px);
-  transform: translate(-50%, 12px);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.8s 0.3s var(--ease-out),
-    transform 0.8s 0.3s var(--ease-out);
-
-  p {
-    margin: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    background: rgba(2, 41, 43, 0.6);
-    backdrop-filter: blur(10px);
-    font-weight: 700;
-  }
-
-  p app-icon {
-    --icon: 24px;
-    color: var(--aqua);
-    animation: nudge 2.2s var(--ease-out) infinite;
-  }
-}
-
-
-.is-landed .walk-hint {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  pointer-events: auto;
-}
-
-/* The hint belongs to the entrance: once the visitor walks on, it stays behind. */
-.galerie:not([data-zone='entree']) .walk-hint {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* The gala opening is drawn above everything, header included, for its few seconds. */
 .burst {
   position: fixed;
   inset: 0;
@@ -286,340 +487,561 @@
   pointer-events: none;
 }
 
-/* ------------------------------------------------------------ stops and labels */
+/* ------------------------------------------------------------ pages over the passage */
 
-.stops {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
-}
-
-/* One screen of scroll per painting, with no pause: the label passes by with its painting. */
-.stop {
-  height: 100svh;
-}
-
-.stop-frame {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: flex;
-  align-items: center;
-  padding: 92px var(--gutter) 40px;
-}
-
-/*
- * Once the corridor runs, the labels are pinned to the screen: the one the visitor stands at shows in its place,
- * wherever the scroll came to rest, instead of riding up or down with its stop.
- */
-.is-ready .stop-frame {
+.sheet {
   position: fixed;
   inset: 0;
-  height: auto;
-  pointer-events: none;
-}
-
-/* The museum label: a world object, so it is light and carries a shadow. */
-.cartel {
-  --fg: var(--ink);
-  --fg-2: var(--ink-2);
-  --line: #c8d8da;
-  --action: var(--teal);
-  --action-fg: #ffffff;
-  --focus: var(--teal);
-  pointer-events: auto;
-  width: min(27rem, 38vw);
-  max-height: calc(100svh - 132px);
-  overflow: auto;
+  z-index: 7;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
-  display: grid;
-  gap: 10px;
-  padding: 26px 26px 22px;
-  border-radius: 6px;
-  background: #fbfaf7;
-  color: var(--ink);
-  box-shadow:
-    0 36px 60px -34px rgba(0, 0, 0, 0.8),
-    0 10px 20px -12px rgba(0, 0, 0, 0.45);
-  scrollbar-width: thin;
-  transition: opacity 0.12s linear;
-}
-
-/* While the visitor walks by, the label is not there to be clicked. */
-.cartel.is-away {
-  pointer-events: none;
-}
-
-/* A keyboard visitor tabbing into a label always sees what they are on. */
-.cartel:has(:focus-visible) {
-  opacity: 1 !important;
-  pointer-events: auto;
-}
-
-.no {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--fg-2);
-}
-
-.name {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: clamp(1.75rem, 2.6vw, 2.375rem);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-/* The logo's raised bar, in the product colour. */
-.swatch {
-  flex: none;
-  width: 10px;
-  height: 1.1em;
-  border-radius: 3px;
-  background: var(--p);
-}
-
-.metier {
-  font-weight: 700;
-  color: var(--fg-2);
-}
-
-.tagline {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.more {
-  display: grid;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.desc {
-  font-size: 0.9375rem;
-  color: var(--fg-2);
-}
-
-.features {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-
-  li {
-    display: flex;
-    gap: 8px;
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-
-  app-icon {
-    --icon: 18px;
-    margin-top: 1px;
-    color: var(--teal);
-  }
-}
-
-.shot {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 6px 14px 6px 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #ffffff;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 0.9375rem;
-  text-align: left;
-  cursor: zoom-in;
-  transition: border-color 0.2s var(--ease-out);
-
-  &:hover {
-    border-color: var(--teal);
-  }
-
-  img {
-    width: 96px;
-    height: 60px;
-    object-fit: cover;
-    object-position: top left;
-    border-radius: 6px;
-    box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.5);
-  }
-
-  span {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-}
-
-.toggle {
-  display: none;
-  justify-self: start;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--teal);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-.price {
-  font-weight: 700;
-  font-size: 0.9375rem;
-}
-
-.btn--basket {
-  background: var(--action);
-  color: var(--action-fg);
-  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ink) 70%, transparent);
-
-  &:hover {
-    transform: translateY(-2px);
-  }
-
-  /* Chosen: the turquoise of the raised bar. */
-  &[aria-pressed='true'] {
-    background: var(--aqua);
-    color: var(--ink);
-  }
-}
-
-/* ------------------------------------------------------------ visit controls */
-
-.hud {
-  position: fixed;
-  z-index: 6;
-  inset: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px var(--gutter);
-  pointer-events: none;
+  background: var(--page);
   opacity: 0;
-  transform: translateY(-10px);
+  visibility: hidden;
   transition:
-    opacity 0.4s var(--ease-out),
-    transform 0.4s var(--ease-out);
+    opacity 0.3s,
+    visibility 0s 0.3s;
 
   &.is-on {
     opacity: 1;
-    transform: none;
+    visibility: visible;
+    transition: opacity 0.3s;
+  }
 
-    > * {
-      pointer-events: auto;
+  app-site-footer {
+    margin-top: calc(80 * var(--w));
+  }
+}
+
+/* The solution's page: painting on the left, held in place while the words scroll by. */
+.det {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.has-details .det {
+  opacity: 1;
+}
+
+.fwrap {
+  display: grid;
+  grid-template-columns: calc(712 * var(--w)) calc(668 * var(--w));
+  padding-top: var(--top);
+}
+
+.fsticky {
+  position: sticky;
+  top: var(--top);
+  width: calc(544 * var(--w));
+  padding: calc(14 * var(--w)) 0 0 calc(184 * var(--w));
+}
+
+.fimg {
+  width: calc(360 * var(--w));
+  aspect-ratio: 4 / 5;
+  background: var(--p);
+  box-shadow:
+    0 0 0 calc(10 * var(--w)) var(--p),
+    0 calc(20 * var(--w)) calc(40 * var(--w)) calc(-10 * var(--w)) rgba(0, 0, 0, 0.55);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--p) 60%, #02292b), #02292b);
+  font-weight: 900;
+  font-size: 1.1rem;
+  text-align: center;
+  color: #fff;
+}
+
+.fmeta {
+  width: calc(360 * var(--w));
+  margin-top: calc(34 * var(--w));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  font-size: max(13px, calc(13 * var(--w)));
+  color: var(--fg-60);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.fright {
+  padding: calc(14 * var(--w)) calc(48 * var(--w)) 0 0;
+}
+
+.ftitle {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-weight: 900;
+  font-size: calc(56 * var(--w));
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.swatch {
+  width: 0.14em;
+  height: 0.8em;
+  border-radius: 3px;
+  background: var(--p);
+  flex: none;
+}
+
+.fmetier {
+  margin-top: calc(8 * var(--w));
+  font-weight: 700;
+  font-size: max(15px, calc(20 * var(--w)));
+  color: var(--action);
+}
+
+.ftag {
+  margin-top: calc(18 * var(--w));
+  font-weight: 700;
+  font-size: max(15px, calc(18 * var(--w)));
+  line-height: 1.4;
+  max-width: calc(560 * var(--w));
+}
+
+.fdesc {
+  margin-top: calc(12 * var(--w));
+  font-size: max(15px, calc(15.5 * var(--w)));
+  line-height: 1.6;
+  color: var(--fg-60);
+  max-width: calc(580 * var(--w));
+}
+
+.fprice {
+  margin-top: calc(24 * var(--w));
+  font-weight: 800;
+  font-size: max(15px, calc(17 * var(--w)));
+}
+
+.fnote {
+  margin-top: calc(6 * var(--w));
+  font-size: max(13px, calc(12.5 * var(--w)));
+  color: var(--fg-60);
+}
+
+.fgroup {
+  margin-top: calc(30 * var(--w));
+}
+
+.flabel {
+  margin-bottom: calc(12 * var(--w));
+  font-weight: 700;
+  font-size: max(13px, calc(13 * var(--w)));
+
+  span {
+    margin-left: 6px;
+    color: var(--fg-60);
+  }
+}
+
+.tags {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(10 * var(--w));
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: max(34px, calc(36 * var(--w)));
+    padding: 4px calc(15 * var(--w)) 4px calc(12 * var(--w));
+    border: 1px solid var(--fg-35);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: max(13px, calc(13 * var(--w)));
+    line-height: 1.3;
+  }
+
+  app-icon {
+    --icon: 16px;
+    color: var(--action);
+  }
+}
+
+.buy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(16 * var(--w));
+  margin-top: calc(40 * var(--w));
+
+  button {
+    min-height: max(48px, calc(52 * var(--w)));
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: max(15px, calc(15 * var(--w)));
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      transform 0.25s var(--ease-out);
+
+    &:active {
+      transform: scale(0.98);
     }
   }
 }
 
-.plan,
-.basket-pill {
-  border: 1px solid var(--line);
-  background: rgba(2, 41, 43, 0.74);
-  backdrop-filter: blur(10px);
-  border-radius: 999px;
-}
-
-.plan {
-  display: flex;
+.add {
+  flex: 1 1 260px;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 8px 5px 5px;
-
-  svg {
-    width: 54px;
-    height: 54px;
-  }
-}
-
-.ring {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 9;
-}
-
-.salon-dot {
-  fill: rgba(255, 255, 255, 0.1);
-  stroke: rgba(255, 255, 255, 0.35);
-  stroke-width: 1.5;
-}
-
-.spot {
-  fill: var(--p);
-  stroke: var(--teal-night);
-  stroke-width: 1.5;
-
-  &.is-here {
-    stroke: #ffffff;
-    stroke-width: 2.5;
-  }
-}
-
-.door {
-  fill: #ffffff;
-  opacity: 0.7;
-}
-
-.me {
-  fill: var(--aqua);
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-
-.plan-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.where {
-  min-width: 3.4em;
-  text-align: center;
-  font-weight: 800;
-
-  .of {
-    font-weight: 500;
-    color: var(--fg-2);
-  }
-}
-
-.mini {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: transparent;
-  color: #ffffff;
-  cursor: pointer;
-  transition: background-color 0.2s var(--ease-out);
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  background: var(--action);
+  color: var(--action-fg);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: #6ce8db;
+  }
+
+  &.is-in {
+    background: transparent;
+    color: var(--fg);
+    box-shadow: inset 0 0 0 2px var(--action);
+  }
+
+  app-icon {
+    --icon: 20px;
+  }
+}
+
+.demo {
+  flex: 0 1 auto;
+  padding: 0 calc(26 * var(--w));
+  border: 1px solid var(--fg-35);
+  background: none;
+  color: var(--fg);
+
+  &:hover {
+    border-color: var(--fg);
+  }
+}
+
+.acc {
+  margin-top: calc(36 * var(--w));
+  border-top: 1px solid var(--fg-35);
+
+  details {
+    border-bottom: 1px solid var(--fg-35);
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height 0.3s,
+      content-visibility 0.3s allow-discrete;
+  }
+
+  details[open]::details-content {
+    height: auto;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: max(44px, calc(48 * var(--w)));
+    list-style: none;
+    font-weight: 700;
+    font-size: max(15px, calc(15.5 * var(--w)));
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .pl {
+    font-size: 1.3em;
+    font-weight: 400;
+    transition: transform 0.3s;
+  }
+
+  details[open] .pl {
+    transform: rotate(45deg);
+  }
+
+  p {
+    padding-bottom: calc(18 * var(--w));
+    font-size: max(14px, calc(14.5 * var(--w)));
+    line-height: 1.6;
+    color: var(--fg-60);
+    max-width: calc(560 * var(--w));
+  }
+
+  a {
+    color: var(--action);
+    word-break: break-all;
+  }
+}
+
+/* Cards: in the collection band and in the list. */
+.band {
+  margin-top: calc(80 * var(--w));
+  padding: calc(40 * var(--w)) 0 calc(80 * var(--w)) calc(48 * var(--w));
+  background: var(--band);
+
+  h3 {
+    margin-bottom: calc(36 * var(--w));
+    font-weight: 900;
+    font-size: calc(34 * var(--w));
+    letter-spacing: -0.03em;
+  }
+}
+
+.cards {
+  display: flex;
+  gap: calc(72 * var(--w));
+  padding-left: calc(8 * var(--w));
+}
+
+.card {
+  display: block;
+  flex: none;
+  width: calc(180 * var(--w));
+  color: var(--fg);
+  text-decoration: none;
+
+  .ci {
+    display: block;
+    aspect-ratio: 4 / 5;
+    background: var(--p);
+    box-shadow: 0 0 0 calc(7 * var(--w)) var(--p);
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &:hover .ci,
+  &:focus-visible .ci {
+    transform: translateY(calc(-5 * var(--w)));
+  }
+
+  .ct {
+    display: block;
+    margin-top: calc(22 * var(--w));
+    font-weight: 800;
+    font-size: max(15px, calc(16 * var(--w)));
+  }
+
+  .ca {
+    display: block;
+    margin-top: 2px;
+    font-weight: 600;
+    font-size: max(13px, calc(13.5 * var(--w)));
+    color: var(--action);
+  }
+
+  .cd {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 6px;
+    font-size: max(13px, calc(13.5 * var(--w)));
+    line-height: 1.45;
+    color: var(--fg-60);
+  }
+
+  .cp {
+    display: block;
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: max(13px, calc(13 * var(--w)));
+  }
+}
+
+.lwrap {
+  padding: var(--top) calc(48 * var(--w)) 0;
+}
+
+.lh {
+  font-weight: 900;
+  font-size: calc(48 * var(--w));
+  letter-spacing: -0.035em;
+}
+
+.lintro {
+  margin-top: 12px;
+  max-width: 40rem;
+  font-size: max(15px, calc(16 * var(--w)));
+  color: var(--fg-60);
+}
+
+.lgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(56 * var(--w)) calc(64 * var(--w));
+  margin-top: calc(48 * var(--w));
+  padding-left: calc(8 * var(--w));
+
+  .card {
+    width: calc(212 * var(--w));
+  }
+}
+
+/* The salon is a page of its own. */
+.sheet--salon app-salon {
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------ the basket drawer */
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: max(320px, calc(387 * var(--w)));
+  display: flex;
+  flex-direction: column;
+  padding: calc(28 * var(--w)) calc(28 * var(--w)) calc(28 * var(--w)) calc(32 * var(--w));
+  background: var(--drawer);
+  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.35);
+  transform: translateX(101%);
+  transition: transform 0.45s cubic-bezier(0.1, 0.85, 0.2, 1);
+
+  &.is-open {
+    transform: none;
+  }
+}
+
+.dh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    font-weight: 900;
+    font-size: max(22px, calc(28 * var(--w)));
+    letter-spacing: -0.03em;
+  }
+
+  button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    margin-right: -10px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+}
+
+.di {
+  flex: 1;
+  overflow-y: auto;
+  margin-top: 16px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: max(56px, calc(66 * var(--w))) 1fr auto;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--fg-15);
+
+  .th {
+    align-self: start;
+    aspect-ratio: 4 / 5;
+    background: var(--p);
+    box-shadow: 0 0 0 3px var(--p);
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .it {
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  .ia {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--action);
+  }
+
+  .is {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--fg-60);
+  }
+
+  &.is-fresh {
+    animation: item-in 0.4s 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(6 * var(--w)));
+  }
+}
+
+.trash {
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px 0 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-60);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--fg);
   }
 
   app-icon {
@@ -627,56 +1049,71 @@
   }
 }
 
-.basket-pill {
+.empty {
+  margin-top: calc(100 * var(--w));
+  padding: 0 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--fg-60);
+}
+
+.df {
+  padding-top: 18px;
+  border-top: 1px solid var(--fg-35);
+}
+
+.sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 600;
+  font-size: 15px;
+
+  b {
+    font-weight: 900;
+    font-size: 18px;
+  }
+}
+
+.checkout {
+  margin-top: 16px;
+  width: 100%;
+  min-height: max(48px, calc(52 * var(--w)));
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 0 8px 0 18px;
-  color: #ffffff;
-  font-weight: 700;
+  border: 0;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--action-fg);
+  font-weight: 800;
+  font-size: 16px;
   cursor: pointer;
-  transition: background-color 0.2s var(--ease-out);
 
   &:hover {
-    background: rgba(2, 41, 43, 0.92);
-  }
-
-  app-icon {
-    --icon: 22px;
-  }
-
-  .count {
-    min-width: 36px;
-    height: 36px;
-    padding: 0 8px;
-    display: grid;
-    place-items: center;
-    border-radius: 999px;
-    background: var(--aqua);
-    color: var(--ink);
-    font-weight: 800;
+    background: #6ce8db;
   }
 }
 
 .flash {
   position: fixed;
-  z-index: 7;
   left: 50%;
   bottom: 24px;
+  z-index: 45;
   max-width: calc(100vw - 32px);
   padding: 12px 20px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--drawer);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
   font-weight: 700;
-  font-size: 0.9375rem;
-  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.8);
+  font-size: 14px;
   transform: translate(-50%, 16px);
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 0.3s var(--ease-out),
+    opacity 0.3s,
     transform 0.3s var(--ease-out);
 
   &.is-on {
@@ -685,109 +1122,210 @@
   }
 }
 
-/* ------------------------------------------------------------ without WebGL */
+/* ------------------------------------------------------------ desktop-width portrait screens */
 
-.is-flat {
-  .stop {
-    height: auto;
-  }
-
-  /* Positioned, so the labels paint above the pinned background. */
-  .stop-frame {
-    position: relative;
-    height: auto;
-    padding-block: 24px;
-  }
-
-  .entrance {
-    height: auto;
-    min-height: 80svh;
+@media (min-width: 820px) and (max-aspect-ratio: 1/1) {
+  .headline {
+    font-size: calc(150 * var(--u));
   }
 }
 
-/* ------------------------------------------------------------ portrait screens: label at the bottom */
+/* ------------------------------------------------------------ phones and small tablets */
 
-@media (max-width: 760px), (max-aspect-ratio: 9/10) {
-  .stop-frame {
-    align-items: flex-end;
-    justify-content: center;
-    padding: 80px 12px 12px;
+@media (max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px) {
+  :host {
+    --u: 1px;
+    --w: 1px;
+    --top: 88px;
   }
 
-  .cartel {
-    width: min(36rem, 100%);
-    max-height: 56svh;
-  }
-}
-
-@media (max-width: 760px) {
-  .cartel {
-    gap: 6px;
-    padding: 18px 18px 14px;
-  }
-
-  .name {
-    font-size: 1.625rem;
-  }
-
-  .tagline {
-    font-size: 1rem;
-  }
-
-  /* On a phone the label opens on demand, so the painting stays in view. */
-  .more {
+  .hnav {
     display: none;
   }
 
-  .is-open .more {
-    display: grid;
+  .hint {
+    top: 78px;
+    left: 16px;
+    right: 16px;
+    bottom: auto;
+    text-align: left;
+    font-size: 13px;
   }
 
-  .toggle {
-    display: inline-flex;
-    align-items: center;
+  .cap {
+    left: 14px;
+    right: 14px;
+    bottom: 100px;
   }
 
-  .foot {
-    padding-top: 10px;
+  .kick {
+    font-size: 13px;
   }
 
-  .foot .btn {
-    flex: 1 1 auto;
+  .headline {
+    font-size: min(22vw, 17vh);
   }
 
-  .hud {
-    padding: 10px 12px;
+  .em {
+    position: static;
+    margin-top: 8px;
   }
 
-  .plan svg {
-    width: 42px;
-    height: 42px;
-  }
+  .arrows {
+    left: 16px;
+    top: auto;
+    bottom: 24px;
+    flex-direction: row;
+    gap: 10px;
 
-  .basket-pill {
-    min-height: 48px;
-    padding-left: 14px;
-
-    .label {
-      display: none;
+    button {
+      width: 48px;
+      height: 48px;
     }
   }
 
-  .flash {
-    top: 76px;
-    bottom: auto;
-    transform: translate(-50%, -16px);
+  .switch {
+    right: 16px;
+    bottom: 28px;
+
+    button {
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
   }
 
-  .entrance-actions .btn {
+  .fwrap {
+    display: block;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: var(--top) 20px 0;
+  }
+
+  .fsticky {
+    position: static;
+    width: auto;
+    padding: 8px 0 0;
+  }
+
+  .fimg {
     width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    box-shadow:
+      0 0 0 8px var(--p),
+      0 20px 40px -10px rgba(0, 0, 0, 0.55);
+  }
+
+  .fmeta {
+    width: 100%;
+    max-width: 380px;
+    margin: 22px auto 0;
+  }
+
+  .fright {
+    padding: 0;
+    margin-top: 28px;
+  }
+
+  .ftitle {
+    font-size: 38px;
+  }
+
+  .fdesc,
+  .ftag,
+  .acc p {
+    max-width: none;
+  }
+
+  .buy button {
+    flex: 1 1 100%;
+  }
+
+  .band {
+    padding: 30px 0 50px max(20px, (100vw - 640px) / 2);
+
+    h3 {
+      font-size: 26px;
+      margin-bottom: 24px;
+    }
+  }
+
+  .cards {
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 8px 20px 8px 8px;
+    margin-left: -8px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .card {
+      width: 150px;
+      scroll-snap-align: start;
+      scroll-margin-left: 8px;
+    }
+  }
+
+  .lwrap {
+    padding: var(--top) 20px 0;
+  }
+
+  .lh {
+    font-size: 32px;
+  }
+
+  .lgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 22px;
+    padding: 0 7px;
+
+    .card {
+      width: auto;
+    }
+  }
+
+  .drawer {
+    width: min(88vw, 380px);
+    padding: 22px 20px;
+  }
+
+  .sheet app-site-footer {
+    margin-top: 56px;
   }
 }
 
-/* ------------------------------------------------------------ the entrance on phones */
+/* Phone on its side: one line of headline, controls in the corners. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hint {
+    display: none;
+  }
 
-/* Phone held upright: the film's words sit in the top half, the title keeps to the bottom over a deeper veil. */
+  .cap {
+    right: auto;
+    bottom: 18px;
+  }
+
+  .headline {
+    font-size: min(13vw, 26vh);
+  }
+
+  .arrows {
+    left: auto;
+    right: 16px;
+  }
+
+  .switch {
+    top: 76px;
+    bottom: auto;
+  }
+}
+
+/* The entrance on phones, as before. */
 @media (max-width: 760px) and (orientation: portrait) {
   .entrance {
     padding-bottom: max(28px, env(safe-area-inset-bottom));
@@ -796,7 +1334,6 @@
   .entrance-copy {
     gap: 18px;
 
-    /* On a phone, « Entrez, et flânez. » holds on one line, sized to the screen's width. */
     h1 {
       margin-top: 10px;
       font-size: 14.4vw;
@@ -819,29 +1356,23 @@
     gap: 12px;
   }
 
+  .entrance-actions .btn {
+    flex: 1;
+  }
+
   .film-veil {
-    background: linear-gradient(
-      180deg,
-      rgba(2, 41, 43, 0.5) 0%,
-      rgba(2, 41, 43, 0) 20%,
-      rgba(2, 41, 43, 0) 42%,
-      rgba(2, 41, 43, 0.82) 62%,
-      rgba(2, 41, 43, 0.96) 100%
-    );
+    background: linear-gradient(180deg, rgba(2, 41, 43, 0.5) 0%, rgba(2, 41, 43, 0) 20%, rgba(2, 41, 43, 0) 42%, rgba(2, 41, 43, 0.82) 62%, rgba(2, 41, 43, 0.96) 100%);
   }
 }
 
-/* A short phone (an SE, a small Android): the sentence gives way to the title and the button. */
 @media (max-width: 760px) and (max-height: 740px) and (orientation: portrait) {
   .entrance .lead {
     display: none;
   }
 }
 
-/* Phone on its side: the entrance fits the low screen, title and button on one line at the bottom. */
 @media (orientation: landscape) and (max-height: 500px) {
   .entrance {
-    min-height: 0;
     padding: 0 var(--gutter) max(14px, env(safe-area-inset-bottom));
   }
 
@@ -868,24 +1399,13 @@
   .entrance-side {
     max-width: none;
   }
-
-  .entrance-actions .btn {
-    width: auto;
-  }
-
-  .film-veil {
-    background: linear-gradient(180deg, rgba(2, 41, 43, 0.5) 0%, rgba(2, 41, 43, 0) 25%, rgba(2, 41, 43, 0) 50%, rgba(2, 41, 43, 0.95) 100%);
-  }
-
-  .walk-hint {
-    bottom: 12px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint app-icon,
-  .walk-hint p app-icon,
-  .holo {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

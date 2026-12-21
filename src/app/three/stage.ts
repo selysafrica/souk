@@ -28,6 +28,7 @@ export abstract class Stage {
   protected tweens: Tween[] = [];
   protected width = 1;
   protected height = 1;
+  protected sleeping = false;
   private frame = 0;
   private visible = true;
   private readonly ro: ResizeObserver;
@@ -81,6 +82,8 @@ export abstract class Stage {
   }
 
   private tick() {
+    // A scene covered by a full page stops drawing; it picks up where it left off.
+    if (this.sleeping) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.getElapsed();
     const now = performance.now();

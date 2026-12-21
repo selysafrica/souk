@@ -1,129 +1,217 @@
-<app-site-header tone="dark" />
-<main class="galerie" [class.is-ready]="ready()" [class.is-flat]="failed()" [class.is-boom]="intro() === 'boom'" [class.is-burst]="burstOut()" [class.is-landed]="intro() === 'landed'" [attr.data-zone]="zone()">
-  <div class="track">
-    <!-- The 3D corridor stays on screen while the visitor scrolls through the stops. -->
-    <div class="viewport">
-      <canvas #canvas class="scene-canvas" aria-hidden="true"></canvas>
-      <div class="veil" aria-hidden="true"></div>
+<app-site-header tone="dark">
+  <nav class="hnav" aria-label="Le souk">
+    @if (!failed()) {
+      <a href="/" (click)="go($event, 'couloir')" [attr.aria-current]="intro() === 'landed' && !sheet() ? 'page' : null">Le couloir</a>
+    }
+    <a href="#solutions" (click)="go($event, 'liste')" [attr.aria-current]="sheet() === 'liste' ? 'page' : null">Toutes les solutions</a>
+    <a href="#salon" (click)="go($event, 'salon')" [attr.aria-current]="sheet() === 'salon' ? 'page' : null">Le salon</a>
+  </nav>
+  <button end type="button" class="bag" (click)="toggleDrawer()" [attr.aria-expanded]="drawer()" aria-controls="panier"
+    [attr.aria-label]="'Mon panier : ' + basket.count() + (basket.count() > 1 ? ' solutions' : ' solution')">
+    <app-icon name="basket" />
+    @if (basket.count()) {
+      <span class="badge" aria-hidden="true">{{ basket.count() }}</span>
+    }
+  </button>
+</app-site-header>
+
+<main class="souk" [class.is-ready]="ready()" [class.is-flat]="failed()" [class.is-film]="intro() === 'film'" [class.is-boom]="intro() === 'boom'"
+  [class.is-burst]="burstOut()" [class.is-landed]="intro() === 'landed'" [class.is-covered]="!!sheet()" [class.is-focus]="focusing()">
+
+  <!-- The passage: the room, drawn behind everything. -->
+  <div class="room">
+    <canvas #canvas class="scene-canvas" aria-hidden="true"></canvas>
+  </div>
+
+  <!-- The passage's words and controls, over the room. -->
+  <div class="gui" [attr.inert]="hallLive() ? null : ''">
+    <div class="arrows">
+      <button type="button" (click)="step(-1)" aria-label="Tableau précédent"><app-icon name="arrow-left" /></button>
+      <button type="button" (click)="step(1)" aria-label="Tableau suivant"><app-icon name="arrow-right" /></button>
     </div>
-
-    <!-- The gala opening: drawn over everything while it plays. -->
-    <canvas #burst class="burst" aria-hidden="true"></canvas>
-
-    <section class="entrance" aria-labelledby="entrance-title">
-      <!-- The entrance film, in the Selys colours (baked into the files), muted; a phone held upright gets the vertical cut. -->
-      <div class="film" aria-hidden="true">
-        <video #film autoplay muted playsinline preload="auto" (ended)="filmEnded()" poster="/film/souk-film-selys-poster.jpg">
-          <source src="/film/souk-film-selys-vertical.mp4" type="video/mp4" media="(max-width: 820px) and (orientation: portrait)" />
-          <source src="/film/souk-film-selys.mp4" type="video/mp4" />
-        </video>
-        <div class="film-veil"></div>
+    <p class="hint" aria-live="polite">
+      <span class="m"><span class="r">{{ focusing() ? 'Touchez le tableau pour ouvrir sa fiche' : 'Faites défiler ou glissez pour avancer' }}</span></span>
+      <span class="m"><span class="r">{{ focusing() ? 'Échap ou touchez ailleurs pour reculer' : 'Touchez un tableau pour vous approcher' }}</span></span>
+    </p>
+    <div class="switch" role="group" aria-label="Affichage du souk">
+      <button type="button" [attr.aria-pressed]="sheet() !== 'liste'" (click)="toHall()">Couloir</button>
+      <button type="button" [attr.aria-pressed]="sheet() === 'liste'" (click)="openList()">Liste</button>
+    </div>
+    <div class="cap">
+      <span class="m kick"><span class="r">
+        @if (nearProduct(); as p) { Vous passez devant <strong [style.--p]="p.accent">{{ p.name }}</strong> } @else { Selys Africa }
+      </span></span>
+      <div class="hrow" #hrow>
+        <span class="m hm"><span class="r headline" #headline>Le souk</span></span>
+        <span class="m em" #enterLink><a class="r enter" href="#solutions" (click)="go($event, 'liste')"><span>Toutes les solutions →</span></a></span>
       </div>
-      <!-- As on the night promenade: the title low on the left, the way in on the right, clear of the film's own words. -->
-      <div class="entrance-copy">
-        <div class="entrance-title">
-          <p class="kicker">Selys Africa · Le souk</p>
-          <h1 id="entrance-title">Entrez,<br />&ngsp;<span class="holo">et flânez.</span></h1>
+    </div>
+  </div>
+
+  <div class="pill" #pill aria-hidden="true">Ouvrir la fiche</div>
+
+  <!-- The entrance film, in the Selys colours, muted; a phone held upright gets the vertical cut. -->
+  <section class="entrance" aria-labelledby="entrance-title" [attr.inert]="intro() === 'film' ? null : ''">
+    <div class="film" aria-hidden="true">
+      <video #film autoplay muted playsinline preload="auto" (ended)="filmEnded()" poster="/film/souk-film-selys-poster.jpg">
+        <source src="/film/souk-film-selys-vertical.mp4" type="video/mp4" media="(max-width: 820px) and (orientation: portrait)" />
+        <source src="/film/souk-film-selys.mp4" type="video/mp4" />
+      </video>
+      <div class="film-veil"></div>
+    </div>
+    <div class="entrance-copy">
+      <div class="entrance-title">
+        <p class="kicker">Selys Africa · Le souk</p>
+        <h1 id="entrance-title">Entrez,<br />&ngsp;<span class="holo">et flânez.</span></h1>
+      </div>
+      <div class="entrance-side">
+        <p class="lead">Un tableau par solution, un salon pour en parler. Faites défiler pour ouvrir le souk.</p>
+        <div class="entrance-actions">
+          <button type="button" class="btn btn--primary" (click)="enter()">Commencer la promenade <app-icon name="down" /></button>
         </div>
-        <div class="entrance-side">
-          <p class="lead">Un tableau par solution, un salon pour en parler. Faites défiler pour ouvrir le souk.</p>
-          <div class="entrance-actions">
-            <button type="button" class="btn btn--primary" (click)="enter()">Commencer la promenade <app-icon name="down" /></button>
-          </div>
-        </div>
       </div>
-      <!-- After the opening, the visitor stands at the corridor's mouth. -->
-      <div class="walk-hint">
-        <p><app-icon name="scroll" /> Faites défiler pour avancer</p>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <ol class="stops" id="produits" aria-label="Les tableaux du souk">
-      @for (p of showcase.products(); track p.id; let i = $index) {
-        <li class="stop" #stop [id]="'produit-' + p.slug" (focusin)="focused(i)">
-          <div class="stop-frame">
-            <article #cartel class="cartel" [style.--p]="p.accent" [class.is-open]="open() === i" [attr.aria-labelledby]="'cartel-' + p.slug">
-              <p class="no">Tableau {{ i + 1 }} sur {{ showcase.products().length }}</p>
-              <h2 class="name" [id]="'cartel-' + p.slug"><span class="swatch" aria-hidden="true"></span>{{ p.name }}</h2>
-              <p class="metier">{{ p.metier }}</p>
-              <p class="tagline">{{ p.tagline }}</p>
+  <!-- The gala opening: drawn over everything while it plays. -->
+  <canvas #burst class="burst" aria-hidden="true"></canvas>
 
-              <div class="more" [id]="'fiche-' + p.slug">
-                <p class="desc">{{ p.description }}</p>
-                @if (p.features.length) {
-                  <ul class="features">
-                    @for (f of p.features; track f) {
-                      <li><app-icon name="check" />{{ f }}</li>
-                    }
-                  </ul>
-                }
-                @if (p.imageUrl || p.mobileImageUrl) {
-                  <button type="button" class="shot" (click)="zoom(p)" aria-haspopup="dialog">
-                    <img [src]="p.imageUrl ?? p.mobileImageUrl" alt="" loading="lazy" width="160" height="100" />
-                    <span><app-icon name="zoom" /> Voir les écrans</span>
-                  </button>
-                }
-              </div>
-              <button type="button" class="toggle" (click)="toggleOpen(i)" [attr.aria-expanded]="open() === i" [attr.aria-controls]="'fiche-' + p.slug">
-                {{ open() === i ? 'Refermer la fiche' : 'Lire la fiche détaillée' }}
-              </button>
-
-              <div class="foot">
-                <p class="price">{{ p.price ?? 'Tarif sur demande' }}</p>
-                <button type="button" class="btn btn--basket" [attr.aria-pressed]="basket.has(p.slug)" (click)="toggleBasket(p)">
-                  @if (basket.has(p.slug)) {
-                    <app-icon name="check" /> Dans mon panier
-                  } @else {
-                    <app-icon name="basket" /> Ajouter à mon panier
-                  }
-                </button>
-              </div>
-            </article>
-          </div>
-        </li>
-      } @empty {
-        <li class="stop stop--empty">
-          <div class="stop-frame">
-            <div class="cartel">
-              <h2 class="name">Le souk se prépare</h2>
-              <p class="tagline">Aucune solution n’est exposée pour le moment. Les hôtesses du salon vous renseignent.</p>
+  <!-- A solution's page. -->
+  <section #fiche class="sheet sheet--fiche" [class.is-on]="sheet() === 'fiche'" [class.has-details]="details()" aria-labelledby="fiche-title"
+    [attr.inert]="sheet() === 'fiche' ? null : ''">
+    @if (ficheProduct(); as p) {
+      <div class="fwrap" [style.--p]="p.accent">
+        <div class="fleft">
+          <div class="fsticky">
+            <div class="fimg" #ficheImg>
+              @if (arts()[current()]; as url) {
+                <img [src]="url" alt="" [style.visibility]="flying() ? 'hidden' : null" width="1024" height="1280" />
+              } @else {
+                <span class="ph">{{ p.name }}</span>
+              }
+            </div>
+            <div class="fmeta det">
+              <span>Tableau {{ current() + 1 }} sur {{ products().length }}</span>
+              @if (p.imageUrl || p.mobileImageUrl) {
+                <button type="button" (click)="zoom(p)" aria-haspopup="dialog"><app-icon name="zoom" /> Voir les écrans</button>
+              }
             </div>
           </div>
-        </li>
+        </div>
+        <div class="fright det">
+          <h2 class="ftitle" id="fiche-title"><span class="swatch" aria-hidden="true"></span>{{ p.name }}</h2>
+          <p class="fmetier">{{ p.metier }}</p>
+          <p class="ftag">{{ p.tagline }}</p>
+          <p class="fdesc">{{ p.description }}</p>
+          <p class="fprice">{{ p.price ?? 'Tarif sur demande' }}</p>
+          <p class="fnote">Démonstration organisée avec l’équipe Selys Africa, depuis le salon.</p>
+          @if (p.features.length) {
+            <div class="fgroup">
+              <p class="flabel">Fonctionnalités <span>{{ p.features.length }}</span></p>
+              <ul class="tags">
+                @for (f of p.features; track f) {
+                  <li><app-icon name="check" />{{ f }}</li>
+                }
+              </ul>
+            </div>
+          }
+          <div class="buy">
+            <button type="button" class="add" [class.is-in]="basket.has(p.slug)" [attr.aria-pressed]="basket.has(p.slug)" (click)="toggleBasket(p)">
+              @if (basket.has(p.slug)) { <app-icon name="check" /> Dans mon panier } @else { <app-icon name="basket" /> Ajouter à mon panier }
+            </button>
+            <button type="button" class="demo" (click)="askDemo(p)">Demander une démo</button>
+          </div>
+          <div class="acc">
+            <details>
+              <summary>La démonstration <span class="pl" aria-hidden="true">+</span></summary>
+              <p>Ajoutez {{ p.name }} à votre panier, puis passez au salon : nos hôtesses recueillent votre demande en trois questions, et l’équipe Selys Africa vous recontacte pour organiser la démonstration.</p>
+            </details>
+            <details>
+              <summary>Le tarif <span class="pl" aria-hidden="true">+</span></summary>
+              <p>{{ p.price ? p.price + '.' : 'Le tarif n’est pas encore publié : il vous est communiqué sur demande, avec la démonstration.' }}</p>
+            </details>
+            <details>
+              <summary>Partager ce tableau <span class="pl" aria-hidden="true">+</span></summary>
+              <p>Ce lien ouvre le souk devant le tableau de {{ p.name }} : <a [href]="shareLink(p)">{{ shareLink(p) }}</a></p>
+            </details>
+          </div>
+        </div>
+      </div>
+      @if (others().length) {
+        <div class="band det">
+          <h3>Les autres solutions du souk</h3>
+          <div class="cards">
+            @for (o of others(); track o.p.id) {
+              <a class="card" [href]="shareLink(o.p)" [style.--p]="o.p.accent" (click)="openCard($event, o.i)">
+                <span class="ci">@if (arts()[o.i]; as url) { <img [src]="url" alt="" loading="lazy" /> } @else { <span class="ph">{{ o.p.name }}</span> }</span>
+                <span class="ct">{{ o.p.name }}</span>
+                <span class="ca">{{ o.p.metier }}</span>
+                <span class="cp">{{ o.p.price ?? 'Tarif sur demande' }}</span>
+              </a>
+            }
+          </div>
+        </div>
       }
-    </ol>
+    }
+    <app-site-footer />
+  </section>
 
-    <app-salon [items]="basketItems()" (talk)="hostessTalk($event)" (back)="replay()" />
-  </div>
-
-  <!-- Visit controls: the plan of the ring, and the basket. -->
-  <div class="hud" [class.is-on]="zone() === 'couloir'" [attr.inert]="zone() === 'couloir' ? null : ''">
-    <div class="plan">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle class="ring" cx="50" cy="50" r="38" />
-        <circle class="salon-dot" cx="50" cy="50" r="13" />
-        @for (p of showcase.products(); track p.id; let i = $index) {
-          <circle class="spot" [class.is-here]="i === showcase.index()" cx="50" cy="12" r="4.2" [attr.transform]="rot(i)" [style.--p]="p.accent" />
+  <!-- Every solution at once: also what the souk shows without WebGL. -->
+  <section class="sheet sheet--liste" id="solutions" [class.is-on]="sheet() === 'liste'" aria-labelledby="liste-title"
+    [attr.inert]="sheet() === 'liste' ? null : ''">
+    <div class="lwrap">
+      <h2 class="lh" id="liste-title">Le souk, toutes les solutions</h2>
+      <p class="lintro">Un logiciel par métier, sous une seule maison. Touchez un tableau pour lire sa fiche.</p>
+      <div class="lgrid">
+        @for (p of products(); track p.id; let i = $index) {
+          <a class="card" [href]="shareLink(p)" [style.--p]="p.accent" (click)="openCard($event, i)">
+            <span class="ci">@if (arts()[i]; as url) { <img [src]="url" alt="" loading="lazy" /> } @else { <span class="ph">{{ p.name }}</span> }</span>
+            <span class="ct">{{ p.name }}</span>
+            <span class="ca">{{ p.metier }}</span>
+            <span class="cd">{{ p.tagline }}</span>
+            <span class="cp">{{ p.price ?? 'Tarif sur demande' }}</span>
+          </a>
+        } @empty {
+          <p class="lintro">Aucune solution n’est exposée pour le moment. Les hôtesses du salon vous renseignent.</p>
         }
-        <rect class="door" x="46" y="21" width="8" height="7" rx="1.5" [attr.transform]="rot(showcase.products().length - 0.15)" />
-        <g #marker><circle class="me" cx="50" cy="12" r="5.2" /></g>
-      </svg>
-      <div class="plan-nav">
-        <button type="button" class="mini" (click)="step(-1)" aria-label="Tableau précédent"><app-icon name="arrow-left" /></button>
-        <p class="where" aria-live="polite">
-          <span class="visually-hidden">Vous êtes devant le tableau</span>
-          {{ showcase.index() + 1 }}<span class="of"> / {{ showcase.products().length }}</span>
-        </p>
-        <button type="button" class="mini" (click)="step(1)" aria-label="Tableau suivant"><app-icon name="arrow-right" /></button>
       </div>
     </div>
-    <button type="button" class="basket-pill" (click)="toSalon()" [attr.aria-label]="'Mon panier : ' + basket.count() + (basket.count() > 1 ? ' solutions' : ' solution') + '. Aller au salon.'">
-      <app-icon name="basket" />
-      <span class="label">Mon panier</span>
-      <span class="count" aria-hidden="true">{{ basket.count() }}</span>
-    </button>
-  </div>
+    <app-site-footer />
+  </section>
+
+  <!-- The salon: the basket and the hostesses who take the demo request. -->
+  <section class="sheet sheet--salon" [class.is-on]="sheet() === 'salon'" [attr.inert]="sheet() === 'salon' ? null : ''">
+    <app-salon [items]="basketItems()" (back)="toHall()" />
+    <app-site-footer />
+  </section>
+
+  <!-- The basket, sliding in from the right. -->
+  <aside class="drawer" id="panier" [class.is-open]="drawer()" aria-labelledby="panier-title" [attr.inert]="drawer() ? null : ''">
+    <div class="dh">
+      <h2 id="panier-title">Mon panier</h2>
+      <button type="button" (click)="toggleDrawer()" aria-label="Fermer le panier"><app-icon name="close" /></button>
+    </div>
+    <div class="di">
+      @for (p of basketItems(); track p.id) {
+        <div class="item" [class.is-fresh]="fresh() === p.slug" [style.--p]="p.accent">
+          <span class="th">@if (arts()[products().indexOf(p)]; as url) { <img [src]="url" alt="" /> }</span>
+          <div>
+            <p class="it">{{ p.name }}</p>
+            <p class="ia">{{ p.metier }}</p>
+            <p class="is">{{ p.price ?? 'Tarif sur demande' }}</p>
+          </div>
+          <button type="button" class="trash" (click)="removeItem(p)" [attr.aria-label]="'Retirer ' + p.name + ' du panier'"><app-icon name="trash" /></button>
+        </div>
+      } @empty {
+        <p class="empty">Votre panier est vide. Approchez-vous d’un tableau et ouvrez sa fiche pour l’ajouter.</p>
+      }
+    </div>
+    <div class="df">
+      <p class="sub"><span>Solutions retenues</span><b>{{ basket.count() }}</b></p>
+      <button type="button" class="checkout" (click)="openSalon()">Aller au salon <app-icon name="arrow-right" /></button>
+    </div>
+  </aside>
+
   <p class="flash" role="status" [class.is-on]="flash()">{{ flash() }}</p>
 </main>
-<app-site-footer />
 <app-screen-viewer #viewer />

@@ -4,18 +4,19 @@ Vitrine Angular SSR, base SQLite et scènes Three.js. L’accueil présente **Le
 
 | Route | Page |
 |---|---|
-| `/` | Le souk : film d’entrée aux couleurs Selys, ouverture gala (« boom ») à la fin du film ou au premier défilement, puis le couloir des tableaux ; « Revoir l’animation » relance le film |
+| `/` | Le souk : film d’entrée aux couleurs Selys, ouverture gala (« boom ») à la fin du film ou au premier défilement, puis le couloir des tableaux ; le logo relance le film |
 | `/admin` | administration du catalogue |
 
-Lien direct vers un produit : `/?produit=tablee` ouvre le souk devant son tableau. Les anciennes adresses `/galerie`, `/etals`, `/coffrets` et `/appareils` redirigent vers l’accueil.
+Lien direct vers un produit : `/?produit=tablee` ouvre le souk devant son tableau, sans le film. Les anciennes adresses `/galerie`, `/etals`, `/coffrets` et `/appareils` redirigent vers l’accueil.
 
 ### Le souk
 
-- On avance dans le couloir en faisant défiler la page ; la caméra marque l’arrêt devant chaque tableau, le temps de lire sa fiche (cartel).
+- Après le film d’entrée et l’ouverture gala, le visiteur se tient dans un couloir circulaire teal nuit : un tableau par solution, accroché sur les deux murs, éclairé par un halo turquoise ; le cadre prend la couleur d’accent du produit.
+- On avance en faisant défiler, en glissant ou avec les flèches. Toucher un tableau rapproche le visiteur ; le toucher à nouveau ouvre sa fiche (description, fonctionnalités, tarif, écrans réels). Échap ou un toucher ailleurs fait reculer.
 - Chaque tableau est peint par le navigateur à partir du produit : son motif suit le type d’écran (formulaire, agenda, plan de salle…), sa palette suit la couleur d’accent saisie dans l’admin. Rien à fournir.
-- « Ajouter à mon panier » met la solution de côté (mémorisé dans le navigateur du visiteur). Au bout du couloir, le salon montre le panier et les hôtesses recueillent la demande, question par question.
-- La demande arrive dans l’admin (onglet Demandes) avec tous les produits du panier.
-- Sans WebGL, les fiches se lisent l’une après l’autre et le salon reste utilisable.
+- « Ajouter à mon panier » met la solution de côté (mémorisé dans le navigateur du visiteur) et ouvre le panier ; « Aller au salon » mène aux hôtesses, qui recueillent la demande question par question.
+- « Toutes les solutions » (ou « Liste ») montre le catalogue entier en cartes. La demande arrive dans l’admin (onglet Demandes) avec tous les produits du panier.
+- Sans WebGL, le souk s’ouvre sur la liste des solutions ; fiches, panier et salon restent utilisables.
 
 ## Démarrer
 
@@ -63,7 +64,7 @@ src/server.ts            serveur Express : API + rendu SSR
 src/server/db.ts         SQLite (produits, réglages, demandes, sessions)
 src/server/api.ts        API publique et admin
 src/app/designs/galerie  le souk (les autres présentations ne sont plus routées)
-src/app/three/*          scènes Three.js et écrans générés
+src/app/three/*          couloir Three.js (hall-scene), tableaux peints (artwork) et écrans générés
 src/app/shared/*         en-tête, liste des produits, formulaire de démo
 src/app/admin/*          administration
 ```

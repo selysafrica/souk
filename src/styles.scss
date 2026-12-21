@@ -174,3 +174,21 @@ a {
     display: none !important;
   }
 }
+
+/* Le souk fills the screen: the page itself never scrolls, its own pages do. */
+html.souk-locked,
+html.souk-locked body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* A painting flying from the souk's wall to its product page. */
+.souk-flyer {
+  position: fixed;
+  z-index: 9;
+  pointer-events: none;
+  transform-origin: 0 0;
+  background: center / cover no-repeat;
+  will-change: transform;
+}

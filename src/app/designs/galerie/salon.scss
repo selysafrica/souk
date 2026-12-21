@@ -6,23 +6,11 @@
 
 .salon {
   position: relative;
-  min-height: 100svh;
   max-width: 1440px;
   margin: 0 auto;
-  padding: clamp(84px, 12vh, 128px) var(--gutter) clamp(32px, 6vh, 64px);
+  padding: calc(var(--top, 96px) + clamp(16px, 3vh, 40px)) var(--gutter) clamp(32px, 6vh, 64px);
   display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 24px;
-
-  /* Scrim at the top only, so the salon's light walls do not wash out the title. */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc(50% - 50vw) auto;
-    height: min(46%, 420px);
-    background: linear-gradient(to bottom, rgba(2, 41, 43, 0.85), rgba(2, 41, 43, 0));
-    pointer-events: none;
-  }
+  gap: clamp(24px, 4vh, 40px);
 }
 
 .head {
@@ -43,13 +31,13 @@
   }
 }
 
-/* Basket on the left, conversation on the right: the counter and hostesses stay in view between them. */
+/* Basket on the left, the conversation beside it. */
 .grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr) minmax(0, 28rem);
+  grid-template-columns: minmax(0, 23rem) minmax(0, 40rem);
   gap: 24px;
-  align-items: end;
+  align-items: start;
 }
 
 .basket,
@@ -65,7 +53,7 @@
 }
 
 .talk {
-  grid-column: 3;
+  grid-column: 2;
   display: grid;
 }
 
@@ -382,21 +370,15 @@ li {
   .grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
-
-  .talk {
-    grid-column: 2;
-  }
 }
 
 @media (max-width: 760px) {
   .salon {
-    padding-top: 76px;
+    padding-top: calc(var(--top, 76px) + 12px);
   }
 
-  /* The counter and hostesses show above the panels before they scroll up. */
   .grid {
     grid-template-columns: 1fr;
-    margin-top: 34svh;
     gap: 14px;
   }
 

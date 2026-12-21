@@ -12,6 +12,9 @@ import { Icon } from './icon';
       <a routerLink="/" class="brand" aria-label="Selys Africa, accueil du catalogue" (click)="home($event)">
         <img [src]="tone() === 'dark' ? '/brand/selys-logo-white.png' : '/brand/selys-logo.png'" alt="Selys Africa" width="1835" height="414" />
       </a>
+      <ng-content />
+      <div class="end">
+      <ng-content select="[end]" />
       <div class="sound-wrap">
         <button type="button" class="sound" (click)="openPanel()" [attr.aria-expanded]="panel()" aria-controls="sound-panel"
           [class.is-on]="sound.enabled()" [attr.aria-label]="'Son et musique : ' + (sound.enabled() ? 'activé' : 'coupé')">
@@ -43,6 +46,7 @@ import { Icon } from './icon';
           </div>
         }
       </div>
+      </div>
     </header>
   `,
   styles: `
@@ -61,7 +65,8 @@ import { Icon } from './icon';
     }
     .sound:hover { color: var(--fg); }
     .sound.is-on { background: var(--action); color: var(--action-fg); border-color: transparent; }
-    .sound-wrap { position: relative; margin-left: auto; }
+    .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .sound-wrap { position: relative; }
     .panel {
       position: absolute; right: 0; top: calc(100% + 10px); width: min(320px, calc(100vw - 32px)); z-index: 20;
       padding: 14px; border-radius: 18px; background: #0f2830; color: #fff;
