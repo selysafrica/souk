@@ -28,6 +28,8 @@ import { Salon } from './salon';
 type Sheet = 'fiche' | 'liste' | 'salon';
 
 const SMALL = '(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)';
+/** How long the entrance waits before taking the visitor in, as long as the old film. */
+const FILM_MS = 50_000;
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -40,7 +42,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
   selector: 'app-galerie',
   imports: [SiteHeader, SiteFooter, Icon, ScreenViewer, Salon],
   providers: [Showcase],
-  host: { '[class.is-covered]': '!!sheet()', '[class.is-night]': "intro() !== 'landed' && !sheet()" },
+  host: { '[class.is-covered]': '!!sheet()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './galerie.html',
   styleUrl: './galerie.scss',
@@ -53,7 +55,8 @@ export class Galerie {
   private readonly injector = inject(Injector);
   private readonly destroy = inject(DestroyRef);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly film = viewChild<ElementRef<HTMLVideoElement>>('film');
+  /** Restarts the entrance's clock when the passage was not ready at its end. */
+  private readonly filmRound = signal(0);
   private readonly burst = viewChild<ElementRef<HTMLCanvasElement>>('burst');
   private readonly pill = viewChild<ElementRef<HTMLElement>>('pill');
   private readonly ficheEl = viewChild<ElementRef<HTMLElement>>('fiche');
@@ -145,13 +148,13 @@ export class Galerie {
       void this.startScene();
     });
 
-    // The film plays only while it can be seen, and never for visitors who prefer less motion.
-    effect(() => {
-      const v = this.film()?.nativeElement;
-      const on = this.intro() === 'film';
-      if (!v || typeof matchMedia === 'undefined') return;
-      if (on && !reduced()) void v.play()?.catch(() => undefined);
-      else v.pause();
+    // Left alone at the entrance, the visitor is taken in after a while, as when the film used to end;
+    // never for visitors who prefer less motion.
+    effect((onCleanup) => {
+      this.filmRound();
+      if (this.intro() !== 'film' || typeof matchMedia === 'undefined' || reduced()) return;
+      const timer = setTimeout(() => this.filmEnded(), FILM_MS);
+      onCleanup(() => clearTimeout(timer));
     });
 
     // A page over the passage: the room stops drawing.
@@ -309,14 +312,8 @@ export class Galerie {
 
   protected filmEnded() {
     if (this.canOpen()) this.openSouk();
-    else if (this.intro() === 'film') {
-      // The passage is not ready yet: the film plays again meanwhile.
-      const v = this.film()?.nativeElement;
-      if (v) {
-        v.currentTime = 0;
-        void v.play()?.catch(() => undefined);
-      }
-    }
+    // The passage is not ready yet: the entrance waits another round.
+    else if (this.intro() === 'film') this.filmRound.update((n) => n + 1);
   }
 
   /** The gala opening: a jump through the stars, the boom, and the passage appears behind the glitter. */
@@ -377,8 +374,6 @@ export class Galerie {
     this.burstOut.set(false);
     this.intro.set(this.failed() ? 'landed' : 'film');
     if (this.failed()) this.sheet.set('liste');
-    const v = this.film()?.nativeElement;
-    if (v) v.currentTime = 0;
   }
 
   /** « Toutes les solutions » sits just after the headline, which is measured once its font has loaded. */

@@ -1,4 +1,4 @@
-<app-site-header [tone]="intro() !== 'landed' && !sheet() ? 'dark' : 'light'">
+<app-site-header tone="light">
   <nav class="hnav" aria-label="Le souk">
     @if (!failed()) {
       <a href="/" (click)="go($event, 'couloir')" [attr.aria-current]="intro() === 'landed' && !sheet() ? 'page' : null">Le couloir</a>
@@ -50,13 +50,12 @@
 
   <div class="pill" #pill aria-hidden="true">Ouvrir la fiche</div>
 
-  <!-- The entrance film, in the Selys colours, muted; a phone held upright gets the vertical cut. -->
+  <!-- The entrance, in the Bea charter: turquoise mist, drifting glass spheres and a golden spark. -->
   <section class="entrance" aria-labelledby="entrance-title" [attr.inert]="intro() === 'film' ? null : ''">
     <div class="film" aria-hidden="true">
-      <video #film autoplay muted playsinline preload="auto" (ended)="filmEnded()" poster="/film/souk-film-selys-poster.jpg">
-        <source src="/film/souk-film-selys-vertical.mp4" type="video/mp4" media="(max-width: 820px) and (orientation: portrait)" />
-        <source src="/film/souk-film-selys.mp4" type="video/mp4" />
-      </video>
+      <i class="glow glow--turq"></i><i class="glow glow--teal"></i><i class="glow glow--gold"></i>
+      <i class="orb orb--1"></i><i class="orb orb--2"></i><i class="orb orb--3"></i><i class="orb orb--4"></i><i class="orb orb--5"></i>
+      <i class="spark"></i>
       <div class="film-veil"></div>
     </div>
     <div class="entrance-copy">

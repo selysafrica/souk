@@ -1,15 +1,17 @@
 /**
- * The gala opening of the souk, drawn on a full-screen 2D canvas in the Selys colours:
- * stars streak towards the viewer (a jump through space), a flash bursts from the centre with two shockwaves
- * and a spray of sparks, then gold and turquoise glitter drifts down while the veil lifts onto the souk behind.
+ * The gala opening of the souk, drawn on a full-screen 2D canvas in the Bea charter (« verre clair »):
+ * over the turquoise mist, teal and gold streaks rush towards the viewer, a white flash bursts from the centre
+ * with two shockwaves and a spray of sparks, then gold and turquoise glitter drifts down while the mist lifts
+ * onto the souk behind.
  */
 
 const AQUA = [67, 224, 208];
 const TEAL = [4, 122, 127];
-const NIGHT = [2, 41, 43];
-const SUN = [242, 169, 0];
+const DEEP = [2, 63, 66];
+const SUN = [255, 200, 61];
 const WHITE = [255, 255, 255];
-const MINT = [201, 243, 238];
+const MIST = [227, 244, 243];
+const PALE = [243, 251, 250];
 
 /** Moments of the opening, in seconds. */
 const BOOM = 0.85;
@@ -78,7 +80,7 @@ export function playGala(canvas: HTMLCanvasElement, onBoom: () => void): GalaRun
     a: rand(0, Math.PI * 2),
     d: rand(0.02, 1),
     z: rand(0.2, 1),
-    c: pick([WHITE, WHITE, AQUA, MINT, SUN]),
+    c: pick([TEAL, TEAL, AQUA, DEEP, SUN]),
   }));
   let sparks: Spark[] = [];
   const glitter: Glitter[] = [];
@@ -101,7 +103,7 @@ export function playGala(canvas: HTMLCanvasElement, onBoom: () => void): GalaRun
     sparks = Array.from({ length: 320 }, () => {
       const a = rand(0, Math.PI * 2);
       const v = rand(0.18, 1.1) * reach;
-      return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(1.2, 2.4), c: pick([AQUA, AQUA, WHITE, SUN, MINT, TEAL]), w: rand(1, 3.2) };
+      return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(1.2, 2.4), c: pick([AQUA, AQUA, TEAL, SUN, SUN, DEEP]), w: rand(1, 3.2) };
     });
     for (let i = 0; i < 150; i++) {
       glitter.push({
@@ -111,7 +113,7 @@ export function playGala(canvas: HTMLCanvasElement, onBoom: () => void): GalaRun
         sway: rand(10, 36),
         phase: rand(0, Math.PI * 2),
         size: rand(2, 5.5),
-        c: pick([SUN, SUN, AQUA, WHITE, MINT]),
+        c: pick([SUN, SUN, AQUA, TEAL]),
         from: BOOM + rand(0.1, 0.9),
       });
     }
@@ -124,18 +126,16 @@ export function playGala(canvas: HTMLCanvasElement, onBoom: () => void): GalaRun
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, w, h);
 
-    // The night of space closes over the film, then lifts onto the souk after the boom.
+    // The mist closes over the entrance, then lifts onto the souk after the boom.
     const veil = smooth(0, 0.45, t) * (1 - smooth(BOOM + 0.25, BOOM + 1.6, t));
     if (veil > 0) {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach);
-      g.addColorStop(0, rgba(TEAL, veil * 0.85));
-      g.addColorStop(0.55, rgba(NIGHT, veil * 0.95));
-      g.addColorStop(1, rgba([1, 20, 22], veil));
+      g.addColorStop(0, rgba(WHITE, veil));
+      g.addColorStop(0.55, rgba(PALE, veil));
+      g.addColorStop(1, rgba(MIST, veil));
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
     }
-
-    ctx.globalCompositeOperation = 'lighter';
 
     // The jump: stars streak outwards, faster and faster, until the boom.
     const warp = smooth(0.05, BOOM, t) * (1 - smooth(BOOM, BOOM + 0.35, t));
@@ -152,11 +152,11 @@ export function playGala(canvas: HTMLCanvasElement, onBoom: () => void): GalaRun
         ctx.lineTo(cx + Math.cos(s.a) * r1, cy + Math.sin(s.a) * r1);
         ctx.stroke();
       }
-      // The light gathering at the centre before it bursts.
+      // The light gathering at the centre before it bursts: gold at the heart, turquoise around.
       const core = smooth(0.3, BOOM, t) * (1 - smooth(BOOM, BOOM + 0.1, t));
       if (core > 0) {
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 30 + 90 * core);
-        g.addColorStop(0, rgba(WHITE, core));
+        g.addColorStop(0, rgba(SUN, core));
         g.addColorStop(0.4, rgba(AQUA, core * 0.8));
         g.addColorStop(1, rgba(AQUA, 0));
         ctx.fillStyle = g;
@@ -171,9 +171,9 @@ export function playGala(canvas: HTMLCanvasElement, onBoom: () => void): GalaRun
       if (flash > 0.01) {
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach * (0.4 + 1.4 * smooth(0, 0.3, k)));
         g.addColorStop(0, rgba(WHITE, flash));
-        g.addColorStop(0.35, rgba(MINT, flash * 0.9));
-        g.addColorStop(0.7, rgba(AQUA, flash * 0.55));
-        g.addColorStop(1, rgba(TEAL, 0));
+        g.addColorStop(0.35, rgba(PALE, flash * 0.95));
+        g.addColorStop(0.7, rgba(AQUA, flash * 0.45));
+        g.addColorStop(1, rgba(AQUA, 0));
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
       }
@@ -211,7 +211,6 @@ export function playGala(canvas: HTMLCanvasElement, onBoom: () => void): GalaRun
         ctx.stroke();
       }
       // Gala glitter: gold and turquoise flakes drifting down, catching the light.
-      ctx.globalCompositeOperation = 'source-over';
       for (const g of glitter) {
         if (t < g.from) continue;
         g.y += g.vy * dt;

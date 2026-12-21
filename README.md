@@ -4,14 +4,14 @@ Vitrine Angular SSR, base SQLite et scènes Three.js. L’accueil présente **Le
 
 | Route | Page |
 |---|---|
-| `/` | Le souk : film d’entrée aux couleurs Selys, ouverture gala (« boom ») à la fin du film ou au premier défilement, puis le couloir des tableaux ; le logo relance le film |
+| `/` | Le souk : entrée aux couleurs Bea (brume turquoise, sphères de verre), ouverture gala (« boom ») au premier défilement ou après 50 secondes, puis le couloir des tableaux ; le logo ramène à l’entrée |
 | `/admin` | administration du catalogue |
 
-Lien direct vers un produit : `/?produit=tablee` ouvre le souk devant son tableau, sans le film. Les anciennes adresses `/galerie`, `/etals`, `/coffrets` et `/appareils` redirigent vers l’accueil.
+Lien direct vers un produit : `/?produit=tablee` ouvre le souk devant son tableau, sans passer par l’entrée. Les anciennes adresses `/galerie`, `/etals`, `/coffrets` et `/appareils` redirigent vers l’accueil.
 
 ### Le souk
 
-- Après le film d’entrée et l’ouverture gala, le visiteur se tient dans un couloir circulaire aux couleurs de la charte Bea (« verre clair » de BeaRH : brume turquoise, encre teal profond, appels à l’action en jaune) : un tableau par solution, accroché sur les deux murs, éclairé par un halo turquoise ; le cadre prend la couleur d’accent du produit.
+- Après l’entrée et l’ouverture gala, le visiteur se tient dans un couloir circulaire aux couleurs de la charte Bea (« verre clair » de BeaRH : brume turquoise, encre teal profond, appels à l’action en jaune) : un tableau par solution, accroché sur les deux murs, éclairé par un halo turquoise ; le cadre prend la couleur d’accent du produit.
 - On avance en faisant défiler, en glissant ou avec les flèches. Toucher un tableau rapproche le visiteur ; le toucher à nouveau ouvre sa fiche (description, fonctionnalités, tarif, écrans réels). Échap ou un toucher ailleurs fait reculer.
 - Chaque tableau est peint par le navigateur à partir du produit : son motif suit le type d’écran (formulaire, agenda, plan de salle…), sa palette suit la couleur d’accent saisie dans l’admin. Rien à fournir.
 - « Ajouter à mon panier » met la solution de côté (mémorisé dans le navigateur du visiteur) et ouvre le panier ; « Aller au salon » mène aux hôtesses, qui recueillent la demande question par question.
