@@ -4,18 +4,20 @@
  * On phones and small tablets both become 1px and the layout changes (see the end of this file).
  */
 :host {
-  --ground: #047a7f;
-  --ground-2: #035c60;
+  --ground: #0a5e5e;
+  --teal: #0a5e5e;
+  --aqua: #21c7b3;
+  --ground-2: #084f4f;
   --fg: #ffffff;
   --fg-2: #e3f6f4;
   --line: rgba(255, 255, 255, 0.24);
-  --action: #43e0d0;
+  --action: #21c7b3;
   --action-fg: #0f2830;
 
-  --wall: #02292b;
-  --page: #022426;
-  --band: #03363a;
-  --drawer: #0f2830;
+  --wall: #06393a;
+  --page: #063a3a;
+  --band: #0a4b4b;
+  --drawer: #062f30;
   --fg-60: rgba(227, 246, 244, 0.74);
   --fg-35: rgba(227, 246, 244, 0.35);
   --fg-15: rgba(227, 246, 244, 0.15);
@@ -109,8 +111,8 @@ app-site-header {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 60% at 50% 45%, #064447 0%, rgba(4, 58, 61, 0) 70%),
-    linear-gradient(#033134, #02292b);
+    radial-gradient(ellipse 70% 60% at 50% 45%, #0a5e5e 0%, rgba(10, 94, 94, 0) 70%),
+    linear-gradient(#074545, #06393a);
 }
 
 .scene-canvas {
@@ -379,7 +381,7 @@ app-site-header {
 .film-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(2, 41, 43, 0.55) 0%, rgba(2, 41, 43, 0) 30%, rgba(2, 41, 43, 0) 55%, rgba(2, 41, 43, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(6, 57, 58, 0.55) 0%, rgba(6, 57, 58, 0) 30%, rgba(6, 57, 58, 0) 55%, rgba(6, 57, 58, 0.92) 100%);
 }
 
 .is-burst .film,
@@ -442,7 +444,7 @@ app-site-header {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
-  background: linear-gradient(100deg, #ffffff 0%, #c9f3ee 18%, #43e0d0 36%, #f2a900 54%, #ffd979 66%, #43e0d0 80%, #ffffff 92%);
+  background: linear-gradient(100deg, #ffffff 0%, #c9f3ee 18%, #21c7b3 36%, #f2a900 54%, #ffd979 66%, #21c7b3 80%, #ffffff 92%);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -459,7 +461,7 @@ app-site-header {
 .lead {
   font-size: 1rem;
   color: #e3f6f4;
-  text-shadow: 0 1px 12px rgba(2, 41, 43, 0.9);
+  text-shadow: 0 1px 12px rgba(6, 57, 58, 0.9);
   animation: rise 1s 0.2s var(--ease-out) both;
 }
 
@@ -558,7 +560,7 @@ app-site-header {
   width: 100%;
   height: 100%;
   padding: 12px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--p) 60%, #02292b), #02292b);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--p) 60%, #06393a), #06393a);
   font-weight: 900;
   font-size: 1.1rem;
   text-align: center;
@@ -721,7 +723,7 @@ app-site-header {
   color: var(--action-fg);
 
   &:hover {
-    background: #6ce8db;
+    background: #4fd6c6;
   }
 
   &.is-in {
@@ -1093,7 +1095,7 @@ app-site-header {
   cursor: pointer;
 
   &:hover {
-    background: #6ce8db;
+    background: #4fd6c6;
   }
 }
 
@@ -1361,7 +1363,7 @@ app-site-header {
   }
 
   .film-veil {
-    background: linear-gradient(180deg, rgba(2, 41, 43, 0.5) 0%, rgba(2, 41, 43, 0) 20%, rgba(2, 41, 43, 0) 42%, rgba(2, 41, 43, 0.82) 62%, rgba(2, 41, 43, 0.96) 100%);
+    background: linear-gradient(180deg, rgba(6, 57, 58, 0.5) 0%, rgba(6, 57, 58, 0) 20%, rgba(6, 57, 58, 0) 42%, rgba(6, 57, 58, 0.82) 62%, rgba(6, 57, 58, 0.96) 100%);
   }
 }
 

@@ -155,37 +155,37 @@ export class HallScene extends Stage {
   /** Builds the room around the painted canvases (one per product, in catalogue order), then starts. */
   build(arts: HTMLCanvasElement[]) {
     const s = this.scene;
-    s.background = new THREE.Color('#02292B');
-    s.fog = new THREE.Fog('#02292B', 10, 46);
+    s.background = new THREE.Color('#06393A');
+    s.fog = new THREE.Fog('#06393A', 10, 46);
 
     const wall = new THREE.Mesh(
       new THREE.CylinderGeometry(R, R, H, 160, 1, true),
       new THREE.MeshBasicMaterial({
-        map: verticalGradient([[0, '#011B1D'], [0.2, '#053A3D'], [0.6, '#053A3D'], [0.86, '#043235'], [1, '#011719']]),
+        map: verticalGradient([[0, '#032626'], [0.2, '#0A5E5E'], [0.6, '#0A5E5E'], [0.86, '#084F4F'], [1, '#032323']]),
         side: THREE.BackSide,
       }),
     );
     wall.position.y = H / 2;
     const pillar = new THREE.Mesh(
       new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
-      new THREE.MeshBasicMaterial({ map: verticalGradient([[0, '#021E20'], [0.3, '#064447'], [0.8, '#053A3D'], [1, '#011A1C']]) }),
+      new THREE.MeshBasicMaterial({ map: verticalGradient([[0, '#032A2A'], [0.3, '#0C6A69'], [0.8, '#0A5E5E'], [1, '#032525']]) }),
     );
     pillar.position.y = H / 2;
     const floorTex = texture(
       canvas(1024, 1024, (c) => {
-        c.fillStyle = '#011517';
+        c.fillStyle = '#021F1F';
         c.fillRect(0, 0, 1024, 1024);
         const g = c.createRadialGradient(512, 512, (512 * RIN) / R, 512, 512, 512);
-        g.addColorStop(0, '#011517');
-        g.addColorStop(0.55, '#032D30');
-        g.addColorStop(1, '#011C1E');
+        g.addColorStop(0, '#021F1F');
+        g.addColorStop(0.55, '#07413F');
+        g.addColorStop(1, '#022626');
         c.fillStyle = g;
         c.fillRect(0, 0, 1024, 1024);
       }),
     );
     const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ map: floorTex }));
     floor.rotation.x = -Math.PI / 2;
-    const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: '#022426', side: THREE.BackSide }));
+    const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: '#053434', side: THREE.BackSide }));
     ceiling.rotation.x = -Math.PI / 2;
     ceiling.position.y = H;
     s.add(wall, pillar, floor, ceiling);
@@ -257,10 +257,10 @@ export class HallScene extends Stage {
         c.translate(128, 186);
         c.scale(1, 1.3);
         const g = c.createRadialGradient(0, 0, 0, 0, 0, 128);
-        g.addColorStop(0, 'rgba(67,224,208,0.85)');
-        g.addColorStop(0.32, 'rgba(67,224,208,0.5)');
-        g.addColorStop(0.66, 'rgba(67,224,208,0.16)');
-        g.addColorStop(1, 'rgba(67,224,208,0)');
+        g.addColorStop(0, 'rgba(33,199,179,0.85)');
+        g.addColorStop(0.32, 'rgba(33,199,179,0.5)');
+        g.addColorStop(0.66, 'rgba(33,199,179,0.16)');
+        g.addColorStop(1, 'rgba(33,199,179,0)');
         c.fillStyle = g;
         c.fillRect(-128, -186 / 1.3, 256, 512 / 1.3);
         c.restore();
