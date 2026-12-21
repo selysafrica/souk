@@ -4,23 +4,41 @@
  * On phones and small tablets both become 1px and the layout changes (see the end of this file).
  */
 :host {
-  --ground: #0a5e5e;
-  --teal: #0a5e5e;
-  --aqua: #21c7b3;
-  --ground-2: #084f4f;
-  --fg: #ffffff;
-  --fg-2: #e3f6f4;
-  --line: rgba(255, 255, 255, 0.24);
-  --action: #21c7b3;
-  --action-fg: #0f2830;
+  /* Charte Bea, « verre clair » : brume turquoise, verre blanc, encre teal profond,
+     teal #047A7F pour ce qui se clique, jaune #FFC83D pour l'appel à l'action. */
+  --teal: #047a7f;
+  --teal-2: #068a8f;
+  --teal-deep: #023f42;
+  --aqua: #43e0d0;
+  --yellow: #ffc83d;
+  --yellow-ink: #2a1d00;
+  --cta: linear-gradient(135deg, #ffd970, #ffc83d 55%, #f0b000);
+  --cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 26px -10px rgba(230, 170, 20, 0.6);
+  --chip: linear-gradient(135deg, #047a7f, #023f42);
+  --glass: linear-gradient(140deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.46));
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 50px -26px rgba(2, 63, 66, 0.35), 0 2px 6px -2px rgba(2, 63, 66, 0.08);
+  --ground: #fbfefe;
+  --ground-2: #e3f4f3;
+  --fg: #0e2a2b;
+  --fg-2: #2f4a4e;
+  --line: rgba(2, 63, 66, 0.14);
+  --action: #047a7f;
+  --action-fg: #ffffff;
+  --focus: #047a7f;
 
-  --wall: #06393a;
-  --page: #063a3a;
-  --band: #0a4b4b;
-  --drawer: #062f30;
-  --fg-60: rgba(227, 246, 244, 0.74);
-  --fg-35: rgba(227, 246, 244, 0.35);
-  --fg-15: rgba(227, 246, 244, 0.15);
+  --wall: #e8f6f5;
+  --page:
+    radial-gradient(1200px 700px at 100% -10%, rgba(67, 224, 208, 0.45), transparent 60%),
+    radial-gradient(900px 700px at -10% 30%, rgba(4, 122, 127, 0.22), transparent 60%),
+    radial-gradient(700px 500px at 60% 110%, rgba(255, 200, 61, 0.22), transparent 60%),
+    linear-gradient(160deg, #f3fbfa, #e3f4f3 50%, #eaf6f4);
+  --page-solid: #f1faf9;
+  --band: rgba(255, 255, 255, 0.55);
+  --drawer: linear-gradient(165deg, rgba(255, 255, 255, 0.97), rgba(236, 250, 248, 0.95));
+  --fg-60: rgba(14, 42, 43, 0.7);
+  --fg-35: rgba(2, 63, 66, 0.2);
+  --fg-15: rgba(2, 63, 66, 0.1);
   --u: min(100vw / 1440, 100vh / 900);
   --w: calc(100vw / 1440);
   --top: clamp(96px, 9.4vw, 136px);
@@ -31,14 +49,25 @@
   color: var(--fg);
 }
 
-/* The header turns solid over a page. */
+/* Over the opening film the header keeps white words. */
+:host(.is-night) app-site-header {
+  --fg: #ffffff;
+  --fg-2: #e3f6f4;
+  --fg-60: rgba(227, 246, 244, 0.8);
+  --line: rgba(255, 255, 255, 0.28);
+  --ground: #023f42;
+  --wall: #023f42;
+}
+
+/* The header turns to glass over a page. */
 app-site-header {
   transition: background-color 0.3s, box-shadow 0.3s;
 }
 
 :host(.is-covered) app-site-header {
-  background: var(--page);
-  box-shadow: inset 0 -1px 0 var(--fg-15);
+  background: rgba(251, 254, 254, 0.82);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--fg-15), 0 12px 30px -24px rgba(2, 63, 66, 0.4);
 }
 
 .hnav {
@@ -96,8 +125,8 @@ app-site-header {
     height: 20px;
     padding: 0 5px;
     border-radius: 999px;
-    background: var(--action);
-    color: var(--action-fg);
+    background: var(--yellow);
+    color: var(--yellow-ink);
     font-size: 12px;
     font-weight: 800;
     line-height: 20px;
@@ -111,8 +140,8 @@ app-site-header {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 60% at 50% 45%, #0a5e5e 0%, rgba(10, 94, 94, 0) 70%),
-    linear-gradient(#074545, #06393a);
+    radial-gradient(ellipse 70% 60% at 50% 45%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(#f3fbfa, #e3f4f3);
 }
 
 .scene-canvas {
@@ -194,18 +223,20 @@ app-site-header {
     height: max(44px, calc(50 * var(--u)));
     display: grid;
     place-items: center;
-    border: 1.5px solid var(--fg);
+    border: 1px solid var(--glass-border);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--wall) 30%, transparent);
-    color: var(--fg);
+    background: var(--glass);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(12px);
+    color: var(--teal-deep);
     cursor: pointer;
     transition:
       background-color 0.25s,
       color 0.25s;
 
     &:hover {
-      background: var(--fg);
-      color: var(--wall);
+      background: var(--chip);
+      color: #ffffff;
     }
   }
 
@@ -232,9 +263,11 @@ app-site-header {
   display: flex;
   gap: calc(2 * var(--u));
   padding: 3px;
-  border: 1px solid var(--fg-35);
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--wall) 40%, transparent);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px);
 
   button {
     min-height: max(32px, calc(30 * var(--u)));
@@ -249,9 +282,11 @@ app-site-header {
       background-color 0.25s,
       color 0.25s;
 
+    color: var(--fg-2);
+
     &[aria-pressed='true'] {
-      background: var(--action);
-      color: var(--action-fg);
+      background: var(--chip);
+      color: #ffffff;
     }
   }
 }
@@ -294,6 +329,7 @@ app-site-header {
   letter-spacing: -0.045em;
   white-space: nowrap;
   padding: 0 0.04em 0.03em 0;
+  color: var(--teal-deep);
 }
 
 .em {
@@ -311,9 +347,11 @@ app-site-header {
   font-size: max(13px, calc(15 * var(--u)));
   text-decoration: none;
 
+  color: var(--teal);
+
   span {
     padding-bottom: 3px;
-    border-bottom: 2px solid var(--action);
+    border-bottom: 2px solid var(--yellow);
   }
 }
 
@@ -325,8 +363,9 @@ app-site-header {
   transform: translate(-50%, -50%);
   padding: 9px 16px;
   border-radius: 999px;
-  background: var(--action);
-  color: var(--action-fg);
+  background: var(--cta);
+  box-shadow: var(--cta-shadow);
+  color: var(--yellow-ink);
   font-weight: 800;
   font-size: 13px;
   white-space: nowrap;
@@ -342,6 +381,9 @@ app-site-header {
 /* ------------------------------------------------------------ entrance and gala opening */
 
 .entrance {
+  --fg: #ffffff;
+  --fg-2: #e3f6f4;
+  color: #ffffff;
   position: fixed;
   inset: 0;
   z-index: 8;
@@ -361,7 +403,7 @@ app-site-header {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--teal-night) url('/film/souk-film-selys-poster.jpg') center / cover no-repeat;
+  background: #02292b url('/film/souk-film-selys-poster.jpg') center / cover no-repeat;
   transition: opacity 0.9s var(--ease-out);
 
   video {
@@ -381,7 +423,7 @@ app-site-header {
 .film-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(6, 57, 58, 0.55) 0%, rgba(6, 57, 58, 0) 30%, rgba(6, 57, 58, 0) 55%, rgba(6, 57, 58, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(2, 41, 43, 0.55) 0%, rgba(2, 41, 43, 0) 30%, rgba(2, 41, 43, 0) 55%, rgba(2, 41, 43, 0.92) 100%);
 }
 
 .is-burst .film,
@@ -444,7 +486,7 @@ app-site-header {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
-  background: linear-gradient(100deg, #ffffff 0%, #c9f3ee 18%, #21c7b3 36%, #f2a900 54%, #ffd979 66%, #21c7b3 80%, #ffffff 92%);
+  background: linear-gradient(100deg, #ffffff 0%, #c9f3ee 18%, #43e0d0 36%, #ffc83d 54%, #ffd970 66%, #43e0d0 80%, #ffffff 92%);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -461,7 +503,7 @@ app-site-header {
 .lead {
   font-size: 1rem;
   color: #e3f6f4;
-  text-shadow: 0 1px 12px rgba(6, 57, 58, 0.9);
+  text-shadow: 0 1px 12px rgba(2, 41, 43, 0.9);
   animation: rise 1s 0.2s var(--ease-out) both;
 }
 
@@ -470,6 +512,12 @@ app-site-header {
   flex-wrap: wrap;
   gap: 12px;
   animation: rise 1s 0.25s var(--ease-out) both;
+
+  .btn--primary {
+    background: var(--cta);
+    box-shadow: var(--cta-shadow);
+    color: var(--yellow-ink);
+  }
 }
 
 @keyframes rise {
@@ -545,7 +593,7 @@ app-site-header {
   background: var(--p);
   box-shadow:
     0 0 0 calc(10 * var(--w)) var(--p),
-    0 calc(20 * var(--w)) calc(40 * var(--w)) calc(-10 * var(--w)) rgba(0, 0, 0, 0.55);
+    0 calc(24 * var(--w)) calc(50 * var(--w)) calc(-14 * var(--w)) rgba(2, 63, 66, 0.45);
 
   img {
     width: 100%;
@@ -560,7 +608,7 @@ app-site-header {
   width: 100%;
   height: 100%;
   padding: 12px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--p) 60%, #06393a), #06393a);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--p) 60%, #023f42), #023f42);
   font-weight: 900;
   font-size: 1.1rem;
   text-align: center;
@@ -596,6 +644,7 @@ app-site-header {
 }
 
 .ftitle {
+  color: var(--teal-deep);
   display: flex;
   align-items: center;
   gap: 0.25em;
@@ -617,7 +666,7 @@ app-site-header {
   margin-top: calc(8 * var(--w));
   font-weight: 700;
   font-size: max(15px, calc(20 * var(--w)));
-  color: var(--action);
+  color: var(--teal);
 }
 
 .ftag {
@@ -676,8 +725,10 @@ app-site-header {
     gap: 8px;
     min-height: max(34px, calc(36 * var(--w)));
     padding: 4px calc(15 * var(--w)) 4px calc(12 * var(--w));
-    border: 1px solid var(--fg-35);
+    border: 1px solid var(--glass-border);
     border-radius: 999px;
+    background: var(--glass);
+    box-shadow: var(--glass-shadow);
     font-weight: 600;
     font-size: max(13px, calc(13 * var(--w)));
     line-height: 1.3;
@@ -719,17 +770,18 @@ app-site-header {
   justify-content: center;
   gap: 10px;
   border: 0;
-  background: var(--action);
-  color: var(--action-fg);
+  background: var(--cta);
+  box-shadow: var(--cta-shadow);
+  color: var(--yellow-ink);
 
   &:hover {
-    background: #4fd6c6;
+    filter: brightness(1.04);
   }
 
   &.is-in {
-    background: transparent;
-    color: var(--fg);
-    box-shadow: inset 0 0 0 2px var(--action);
+    background: var(--glass);
+    color: var(--teal-deep);
+    box-shadow: inset 0 0 0 2px var(--teal);
   }
 
   app-icon {
@@ -740,12 +792,14 @@ app-site-header {
 .demo {
   flex: 0 1 auto;
   padding: 0 calc(26 * var(--w));
-  border: 1px solid var(--fg-35);
-  background: none;
-  color: var(--fg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  color: var(--teal-deep);
 
   &:hover {
-    border-color: var(--fg);
+    background: var(--chip);
+    color: #ffffff;
   }
 }
 
@@ -803,7 +857,7 @@ app-site-header {
   }
 
   a {
-    color: var(--action);
+    color: var(--teal);
     word-break: break-all;
   }
 }
@@ -813,8 +867,11 @@ app-site-header {
   margin-top: calc(80 * var(--w));
   padding: calc(40 * var(--w)) 0 calc(80 * var(--w)) calc(48 * var(--w));
   background: var(--band);
+  border-top: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
 
   h3 {
+    color: var(--teal-deep);
     margin-bottom: calc(36 * var(--w));
     font-weight: 900;
     font-size: calc(34 * var(--w));
@@ -839,7 +896,9 @@ app-site-header {
     display: block;
     aspect-ratio: 4 / 5;
     background: var(--p);
-    box-shadow: 0 0 0 calc(7 * var(--w)) var(--p);
+    box-shadow:
+      0 0 0 calc(7 * var(--w)) var(--p),
+      0 calc(18 * var(--w)) calc(36 * var(--w)) calc(-14 * var(--w)) rgba(2, 63, 66, 0.45);
     transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 
     img {
@@ -866,7 +925,7 @@ app-site-header {
     margin-top: 2px;
     font-weight: 600;
     font-size: max(13px, calc(13.5 * var(--w)));
-    color: var(--action);
+    color: var(--teal);
   }
 
   .cd {
@@ -893,6 +952,7 @@ app-site-header {
 }
 
 .lh {
+  color: var(--teal-deep);
   font-weight: 900;
   font-size: calc(48 * var(--w));
   letter-spacing: -0.035em;
@@ -935,7 +995,8 @@ app-site-header {
   flex-direction: column;
   padding: calc(28 * var(--w)) calc(28 * var(--w)) calc(28 * var(--w)) calc(32 * var(--w));
   background: var(--drawer);
-  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.35);
+  border-left: 1px solid var(--glass-border);
+  box-shadow: -24px 0 60px -10px rgba(2, 63, 66, 0.3);
   transform: translateX(101%);
   transition: transform 0.45s cubic-bezier(0.1, 0.85, 0.2, 1);
 
@@ -968,7 +1029,7 @@ app-site-header {
     cursor: pointer;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(4, 122, 127, 0.08);
     }
   }
 }
@@ -1008,7 +1069,7 @@ app-site-header {
   .ia {
     font-weight: 600;
     font-size: 13px;
-    color: var(--action);
+    color: var(--teal);
   }
 
   .is {
@@ -1088,14 +1149,15 @@ app-site-header {
   gap: 10px;
   border: 0;
   border-radius: 999px;
-  background: var(--action);
-  color: var(--action-fg);
+  background: var(--cta);
+  box-shadow: var(--cta-shadow);
+  color: var(--yellow-ink);
   font-weight: 800;
   font-size: 16px;
   cursor: pointer;
 
   &:hover {
-    background: #4fd6c6;
+    filter: brightness(1.04);
   }
 }
 
@@ -1107,8 +1169,9 @@ app-site-header {
   max-width: calc(100vw - 32px);
   padding: 12px 20px;
   border-radius: 999px;
-  background: var(--drawer);
-  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  background: var(--chip);
+  color: #ffffff;
+  box-shadow: 0 16px 40px -16px rgba(2, 63, 66, 0.7);
   font-weight: 700;
   font-size: 14px;
   transform: translate(-50%, 16px);
@@ -1216,7 +1279,7 @@ app-site-header {
     margin: 0 auto;
     box-shadow:
       0 0 0 8px var(--p),
-      0 20px 40px -10px rgba(0, 0, 0, 0.55);
+      0 20px 40px -12px rgba(2, 63, 66, 0.45);
   }
 
   .fmeta {
@@ -1363,7 +1426,7 @@ app-site-header {
   }
 
   .film-veil {
-    background: linear-gradient(180deg, rgba(6, 57, 58, 0.5) 0%, rgba(6, 57, 58, 0) 20%, rgba(6, 57, 58, 0) 42%, rgba(6, 57, 58, 0.82) 62%, rgba(6, 57, 58, 0.96) 100%);
+    background: linear-gradient(180deg, rgba(2, 41, 43, 0.5) 0%, rgba(2, 41, 43, 0) 20%, rgba(2, 41, 43, 0) 42%, rgba(2, 41, 43, 0.82) 62%, rgba(2, 41, 43, 0.96) 100%);
   }
 }
 

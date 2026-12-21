@@ -155,37 +155,37 @@ export class HallScene extends Stage {
   /** Builds the room around the painted canvases (one per product, in catalogue order), then starts. */
   build(arts: HTMLCanvasElement[]) {
     const s = this.scene;
-    s.background = new THREE.Color('#06393A');
-    s.fog = new THREE.Fog('#06393A', 10, 46);
+    s.background = new THREE.Color('#E8F6F5');
+    s.fog = new THREE.Fog('#E8F6F5', 12, 52);
 
     const wall = new THREE.Mesh(
       new THREE.CylinderGeometry(R, R, H, 160, 1, true),
       new THREE.MeshBasicMaterial({
-        map: verticalGradient([[0, '#032626'], [0.2, '#0A5E5E'], [0.6, '#0A5E5E'], [0.86, '#084F4F'], [1, '#032323']]),
+        map: verticalGradient([[0, '#CFE9E7'], [0.2, '#F1FAF9'], [0.6, '#F4FBFA'], [0.86, '#E2F2F1'], [1, '#C3DFDD']]),
         side: THREE.BackSide,
       }),
     );
     wall.position.y = H / 2;
     const pillar = new THREE.Mesh(
       new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
-      new THREE.MeshBasicMaterial({ map: verticalGradient([[0, '#032A2A'], [0.3, '#0C6A69'], [0.8, '#0A5E5E'], [1, '#032525']]) }),
+      new THREE.MeshBasicMaterial({ map: verticalGradient([[0, '#CBE6E4'], [0.3, '#F7FCFC'], [0.8, '#EEF8F7'], [1, '#C1DDDB']]) }),
     );
     pillar.position.y = H / 2;
     const floorTex = texture(
       canvas(1024, 1024, (c) => {
-        c.fillStyle = '#021F1F';
+        c.fillStyle = '#D5ECEA';
         c.fillRect(0, 0, 1024, 1024);
         const g = c.createRadialGradient(512, 512, (512 * RIN) / R, 512, 512, 512);
-        g.addColorStop(0, '#021F1F');
-        g.addColorStop(0.55, '#07413F');
-        g.addColorStop(1, '#022626');
+        g.addColorStop(0, '#D5ECEA');
+        g.addColorStop(0.55, '#EAF6F5');
+        g.addColorStop(1, '#D0E8E6');
         c.fillStyle = g;
         c.fillRect(0, 0, 1024, 1024);
       }),
     );
     const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ map: floorTex }));
     floor.rotation.x = -Math.PI / 2;
-    const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: '#053434', side: THREE.BackSide }));
+    const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: '#E3F3F2', side: THREE.BackSide }));
     ceiling.rotation.x = -Math.PI / 2;
     ceiling.position.y = H;
     s.add(wall, pillar, floor, ceiling);
@@ -257,10 +257,10 @@ export class HallScene extends Stage {
         c.translate(128, 186);
         c.scale(1, 1.3);
         const g = c.createRadialGradient(0, 0, 0, 0, 0, 128);
-        g.addColorStop(0, 'rgba(33,199,179,0.85)');
-        g.addColorStop(0.32, 'rgba(33,199,179,0.5)');
-        g.addColorStop(0.66, 'rgba(33,199,179,0.16)');
-        g.addColorStop(1, 'rgba(33,199,179,0)');
+        g.addColorStop(0, 'rgba(67,224,208,0.62)');
+        g.addColorStop(0.32, 'rgba(67,224,208,0.38)');
+        g.addColorStop(0.66, 'rgba(67,224,208,0.12)');
+        g.addColorStop(1, 'rgba(67,224,208,0)');
         c.fillStyle = g;
         c.fillRect(-128, -186 / 1.3, 256, 512 / 1.3);
         c.restore();
@@ -281,9 +281,9 @@ export class HallScene extends Stage {
     return texture(
       canvas(256, 256, (c) => {
         const g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
-        g.addColorStop(0, 'rgba(0,0,0,0.5)');
-        g.addColorStop(0.25, 'rgba(0,0,0,0.5)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
+        g.addColorStop(0, 'rgba(2,63,66,0.32)');
+        g.addColorStop(0.25, 'rgba(2,63,66,0.3)');
+        g.addColorStop(1, 'rgba(2,63,66,0)');
         c.fillStyle = g;
         c.fillRect(0, 0, 256, 256);
       }),
@@ -306,13 +306,14 @@ export class HallScene extends Stage {
     return canvas(640, 260, (c) => {
       c.fillStyle = p.accent;
       c.fillRect(30, 34, 10, 56);
-      c.fillStyle = '#FFFFFF';
+      c.fillStyle = '#023F42';
       c.font = `900 56px ${FONT}`;
       c.fillText(p.name, 56, 84, 560);
-      c.fillStyle = '#C9E4E2';
+      c.fillStyle = '#047A7F';
       c.font = `600 34px ${FONT}`;
       c.fillText(p.metier, 30, 148, 590);
-      c.globalAlpha = 0.72;
+      c.fillStyle = '#2F4A4E';
+      c.globalAlpha = 0.85;
       c.font = `500 26px ${FONT}`;
       c.fillText(`Tableau ${i + 1} sur ${this.n} · ${p.price ?? 'Tarif sur demande'}`, 30, 214, 590);
     });

@@ -11,7 +11,7 @@ Lien direct vers un produit : `/?produit=tablee` ouvre le souk devant son tablea
 
 ### Le souk
 
-- Après le film d’entrée et l’ouverture gala, le visiteur se tient dans un couloir circulaire teal nuit : un tableau par solution, accroché sur les deux murs, éclairé par un halo turquoise ; le cadre prend la couleur d’accent du produit.
+- Après le film d’entrée et l’ouverture gala, le visiteur se tient dans un couloir circulaire aux couleurs de la charte Bea (« verre clair » de BeaRH : brume turquoise, encre teal profond, appels à l’action en jaune) : un tableau par solution, accroché sur les deux murs, éclairé par un halo turquoise ; le cadre prend la couleur d’accent du produit.
 - On avance en faisant défiler, en glissant ou avec les flèches. Toucher un tableau rapproche le visiteur ; le toucher à nouveau ouvre sa fiche (description, fonctionnalités, tarif, écrans réels). Échap ou un toucher ailleurs fait reculer.
 - Chaque tableau est peint par le navigateur à partir du produit : son motif suit le type d’écran (formulaire, agenda, plan de salle…), sa palette suit la couleur d’accent saisie dans l’admin. Rien à fournir.
 - « Ajouter à mon panier » met la solution de côté (mémorisé dans le navigateur du visiteur) et ouvre le panier ; « Aller au salon » mène aux hôtesses, qui recueillent la demande question par question.

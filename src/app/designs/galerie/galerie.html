@@ -1,4 +1,4 @@
-<app-site-header tone="dark">
+<app-site-header [tone]="intro() !== 'landed' && !sheet() ? 'dark' : 'light'">
   <nav class="hnav" aria-label="Le souk">
     @if (!failed()) {
       <a href="/" (click)="go($event, 'couloir')" [attr.aria-current]="intro() === 'landed' && !sheet() ? 'page' : null">Le couloir</a>

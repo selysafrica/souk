@@ -40,7 +40,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
   selector: 'app-galerie',
   imports: [SiteHeader, SiteFooter, Icon, ScreenViewer, Salon],
   providers: [Showcase],
-  host: { '[class.is-covered]': '!!sheet()' },
+  host: { '[class.is-covered]': '!!sheet()', '[class.is-night]': "intro() !== 'landed' && !sheet()" },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './galerie.html',
   styleUrl: './galerie.scss',
